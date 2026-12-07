@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102d46">
+<title>Dental Reference | Learning Hub</title>
+<style>
+:root{--navy:#102d46;--teal:#159a9a;--bg:#f4f7fa;--ink:#172b3a;--muted:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{min-height:100vh;margin:0;font-family:Arial,Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:white;padding:25px max(20px,calc((100% - 1100px)/2))}
+.brand{font-weight:700;letter-spacing:1px;color:#8de1dc}header h1{font-size:clamp(25px,4vw,38px);margin:16px 0 8px}header p{color:#d1e2ed;margin:0}
+nav{display:flex;gap:8px;flex-wrap:wrap;background:white;padding:12px max(16px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+button,.navbtn{border:0;border-radius:9px;padding:11px 15px;background:#eaf2f5;color:var(--navy);font-weight:600;cursor:pointer}
+button.primary,.navbtn.active{background:var(--teal);color:white}button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1100px;margin:24px auto;padding:0 18px}.search,input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:white;color:var(--ink)}
+.search{font-size:16px;margin:0 0 20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 2px 8px #102d4608}
+.card h3{margin:8px 0}.card p,.muted{color:var(--muted);line-height:1.5}.icon{font-size:25px}
+h2{margin-top:0}.hidden{display:none}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.question{font-size:19px;line-height:1.5;font-weight:700;margin:12px 0}.option{display:block;width:100%;text-align:left;background:white;border:1px solid var(--line);margin:8px 0;padding:13px;border-radius:9px;color:var(--ink)}
+.option.correct{background:#e8f7ef;border-color:#23945c}.option.wrong{background:#fff0ef;border-color:#d65b51}
+.explanation{background:#eef7f7;border-left:4px solid var(--teal);padding:13px;border-radius:8px;margin-top:14px;line-height:1.6}
+footer{text-align:center;color:var(--muted);padding:30px}.pill{display:inline-block;background:#eaf2f5;color:#24506a;padding:5px 9px;border-radius:20px;font-size:12px}
+.lecture{display:flex;justify-content:space-between;gap:14px;align-items:center}.lecture a{color:#087e80;font-weight:bold;text-decoration:none}.small{font-size:13px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.formgrid .full{grid-column:1/-1}
+.notice{padding:12px;border-radius:9px;background:#eef7f7;margin:12px 0;line-height:1.5}.danger{background:#fff2ef;color:#9d352d}
+@media(max-width:600px){nav{position:static}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}.lecture{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body>
+<header><div class="brand">🦷 DENTAL REFERENCE</div><h1>Your Dental Learning Hub</h1><p>Learn • Practice • Explore • Improve</p></header>
+<nav>
+<button class="navbtn active" data-page="home">Home</button><button class="navbtn" data-page="subjects">Subjects</button><button class="navbtn" data-page="quiz">Quiz Center</button><button class="navbtn" data-page="clinical">Clinical Guide</button><button class="navbtn" data-page="library">Lecture Library</button><button class="navbtn" data-page="admin">Admin</button>
+</nav>
+<main>
+<section id="home"><input class="search" id="search" placeholder="Search dental topics, specialties or procedures…"><div class="grid" id="homeCards">
+<div class="card"><div class="icon">📚</div><h3>Dental Subjects</h3><p>Browse the main dental specialties and study areas.</p><button class="primary" data-go="subjects">Explore subjects</button></div>
+<div class="card"><div class="icon">🧠</div><h3>Quiz Center</h3><p>Practice with AI-generated questions from your lectures.</p><button class="primary" data-go="quiz">Start quiz</button></div>
+<div class="card"><div class="icon">🩺</div><h3>Clinical Guide</h3><p>Examination, diagnosis, procedures and clinical learning notes.</p><button data-go="clinical">Open guide</button></div>
+<div class="card"><div class="icon">📂</div><h3>Lecture Library</h3><p>Find PDF and PowerPoint lectures arranged by specialty.</p><button data-go="library">Browse lectures</button></div>
+</div></section>
+<section id="subjects" class="hidden"><h2>Dental Subjects</h2><p class="muted">Choose a specialty to view its lectures in the library.</p><div class="grid" id="subjectGrid"></div></section>
+<section id="quiz" class="hidden">
+  <div class="row">
+    <h2>AI Quiz Center</h2>
+    <span class="muted" id="progress"></span>
+  </div>
+  <div class="card">
+    <h3>Generate Quiz from Lectures</h3>
+    <p class="muted">Automatically generate English MCQs from your uploaded dental lectures.</p>
+    <label for="aiQuestionCount">Number of questions</label>
+    <select id="aiQuestionCount">
+      <option value="5">5 Questions</option>
+      <option value="10" selected>10 Questions</option>
+      <option value="15">15 Questions</option>
+      <option value="20">20 Questions</option>
+      <option value="30">30 Questions</option>
+    </select>
+    <div class="row" style="margin-top:12px"><button id="generateAIQuiz" class="primary">Generate AI Quiz</button></div>
+    <p id="aiQuizStatus" class="notice">Ready.</p>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div id="quizArea"><p class="muted">Your generated questions will appear here.</p></div>
+    <div class="row">
+      <button id="next" class="primary" disabled>Next question</button>
+      <button id="restart">Restart quiz</button>
+    </div>
+  </div>
+</section>
+<section id="clinical" class="hidden"><h2>Clinical Guide</h2><div class="grid">
+<div class="card"><h3>Patient history</h3><p>Medical history, dental history, chief complaint and risk assessment.</p></div>
+<div class="card"><h3>Diagnosis &amp; treatment planning</h3><p>Assessment, differential diagnosis and documented treatment plan.</p></div>
+<div class="card"><h3>Clinical procedures</h3><p>Step-by-step learning notes for procedures. Verify clinical decisions with supervisors and current guidelines.</p></div>
+<div class="card"><h3>Instruments &amp; materials</h3><p>Reference for instruments, dental materials and their indications.</p></div>
+</div></section>
+<section id="library" class="hidden"><h2>Lecture Library</h2><p class="muted">Select a specialty. Available lectures will appear below.</p><div class="row" style="margin-bottom:14px"><select id="filterSubject"><option value="">All specialties</option></select><input id="lectureSearch" placeholder="Search lecture title…" style="max-width:330px"></div><div id="lectureStatus" class="notice">Connect the library using the setup instructions included with this website.</div><div class="grid" id="lectureList"></div></section>
+<section id="admin" class="hidden"><h2>Admin Dashboard</h2><div id="adminSetup" class="card"><h3>Connect Supabase</h3><p class="muted">Enter your project's URL and Publishable key. These are browser-safe public settings; never enter a Secret key here.</p><div class="formgrid"><div class="full"><label>Project URL</label><input id="projectUrl" placeholder="https://your-project.supabase.co"></div><div class="full"><label>Publishable key</label><input id="publishableKey" placeholder="sb_publishable_…"></div></div><div class="row" style="margin-top:12px"><button class="primary" id="saveConfig">Save connection</button><button id="clearConfig">Clear</button></div><div id="configMessage" class="muted small"></div></div>
+<div id="authPanel" class="card hidden" style="margin-top:14px"><h3>Administrator sign in</h3><p class="muted">Use the administrator email and password you created in Supabase Authentication.</p><div class="formgrid"><div><label>Email</label><input id="adminEmail" type="email" autocomplete="username"></div><div><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password"></div></div><div class="row" style="margin-top:12px"><button class="primary" id="signIn">Sign in</button><button id="signOut" class="hidden">Sign out</button></div><div id="authMessage" class="muted small"></div></div>
+<div id="uploadPanel" class="card hidden" style="margin-top:14px"><h3>Add a lecture</h3><div class="formgrid"><div class="full"><label>Lecture title</label><input id="lectureTitle" placeholder="e.g. Inferior Alveolar Nerve Block"></div><div><label>Specialty</label><select id="lectureSubject"></select></div><div><label>File (PDF or PPTX)</label><input id="lectureFile" type="file" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"></div><div class="full"><label>Short description (optional)</label><textarea id="lectureDescription" rows="2" placeholder="What does this lecture cover?"></textarea></div></div><div class="row" style="margin-top:12px"><button class="primary" id="uploadLecture">Upload lecture</button><span id="uploadMessage" class="muted small"></span></div></div>
+</section>
+</main><footer>Dental Reference • Learning Hub • Educational use only</footer>
+<!-- Load optional libraries after the page markup so the main interface can render first. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ---------- helpers (must come first) ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+let supa = null, session = null;
+let questions = [], idx = 0, score = 0, answered = false;
+const AI_WORKER_URL = "https://dental-quiz-ai.moid-pubg00.workers.dev/";
+const subjects=["Anesthesia","Dental Anatomy","Oral Biology","Pediatric Dentistry (Pedo)","Endodontics (Endo)","Periodontics (Perio)","Oral & Maxillofacial Surgery","Restorative Dentistry","Fixed Prosthodontics","Removable Prosthodontics","Orthodontics","Oral Medicine & Radiology","Dental Public Health (DPH)","Dental Materials"];
+const subjectGrid=$("subjectGrid"), filter=$("filterSubject"), lectureSubject=$("lectureSubject");
+
+subjects.forEach(s=>{
+  const d=document.createElement("div");
+  d.className="card";
+  d.innerHTML=`<div class="icon">🦷</div><h3>${esc(s)}</h3><p class="muted">Lectures, notes, diagrams and references.</p><button data-specialty="${esc(s)}">View lectures</button>`;
+  subjectGrid.appendChild(d);
+  [filter,lectureSubject].forEach(sel=>{
+    const o=document.createElement("option");
+    o.value=s;o.textContent=s;sel.appendChild(o);
+  });
+});
+
+function show(page){
+  document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!==page));
+  document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  if(page==="library")loadLectures();
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>show(b.dataset.page));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-specialty]");
+  if(b){filter.value=b.dataset.specialty;show("library")}
+});
+
+/* ---------- quiz ---------- */
+function renderQ() {
+  if (!questions.length) return;
+  const q = questions[idx];
+  $("progress").textContent = `Question ${idx + 1} of ${questions.length} • Score ${score}`;
+  $("quizArea").innerHTML = `
+    <div class="question">${esc(q.q)}</div>
+    ${q.o.map((option, i) => `
+      <button class="option" data-answer="${i}">${String.fromCharCode(65 + i)}. ${esc(option)}</button>
+    `).join("")}
+    <div id="feedback"></div>`;
+  $("next").disabled = true;
+  answered = false;
+  document.querySelectorAll("[data-answer]").forEach(button => {
+    button.onclick = () => answer(Number(button.dataset.answer));
+  });
+}
+
+function answer(n) {
+  if (answered) return;
+  answered = true;
+  const q = questions[idx];
+  document.querySelectorAll("[data-answer]").forEach((button, i) => {
+    button.disabled = true;
+    if (i === q.c) button.classList.add("correct");
+    else if (i === n) button.classList.add("wrong");
+  });
+  if (n === q.c) score++;
+  $("progress").textContent = `Question ${idx + 1} of ${questions.length} • Score ${score}`;
+  $("feedback").innerHTML = `
+    <div class="explanation">
+      <b>${n === q.c ? "Correct!" : "Incorrect — Review the answer"}</b>
+      <p>Correct answer: ${esc(q.o[q.c])}</p>
+      <p>${esc(q.e)}</p>
+    </div>`;
+  $("next").disabled = false;
+}
+
+$("next").onclick = () => {
+  if (idx < questions.length - 1) {
+    idx++;
+    renderQ();
+  } else {
+    $("quizArea").innerHTML = `
+      <h3>Quiz completed!</h3>
+      <p>Your score: ${score} / ${questions.length}</p>
+      <p>${Math.round(score / questions.length * 100)}%</p>`;
+    $("progress").textContent = "Completed";
+    $("next").disabled = true;
+  }
+};
+
+$("restart").onclick = () => {
+  if (!questions.length) return;
+  idx = 0; score = 0;
+  renderQ();
+};
+
+$("generateAIQuiz").onclick = async () => {
+  const button = $("generateAIQuiz");
+  const status = $("aiQuizStatus");
+  const count = Number($("aiQuestionCount").value);
+
+  if (!supa) { status.textContent = "Please configure Supabase first (Admin page)."; return; }
+
+  button.disabled = true;
+  status.textContent = "Loading your lectures...";
+
+  try {
+    const { data: lectures, error } = await supa
+      .from("lectures")
+      .select("title, file_name, file_url")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    if (!lectures || !lectures.length) throw new Error("No uploaded lectures were found.");
+
+    let combinedText = "";
+    for (const lecture of lectures) {
+      status.textContent = `Reading: ${lecture.title}`;
+      try {
+        const response = await fetch(lecture.file_url);
+        if (!response.ok) throw new Error("Could not download");
+        const blob = await response.blob();
+        const file = new File([blob], lecture.file_name || "lecture.pdf", { type: blob.type });
+        const text = await extractLectureText(file);
+        combinedText += `\n\nLECTURE: ${lecture.title}\n${text}`;
+      } catch (e) {
+        console.warn("Skipped lecture:", lecture.title, e);
+        continue;
+      }
+      if (combinedText.length >= 30000) { combinedText = combinedText.slice(0, 30000); break; }
+    }
+
+    if (combinedText.trim().length < 100) throw new Error("Not enough readable lecture text was found (PDF/PPTX only).");
+
+    status.textContent = "Generating English questions with AI...";
+    const aiResponse = await fetch(AI_WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lectureText: combinedText, questionCount: count })
+    });
+
+    let result;
+    try { result = await aiResponse.json(); }
+    catch { throw new Error("AI server returned an invalid response."); }
+
+    if (!aiResponse.ok) throw new Error(result.error || "AI generation failed.");
+    if (!Array.isArray(result.questions) || !result.questions.length) throw new Error("AI did not return valid questions.");
+
+    const mapped = result.questions.map(q => ({
+      q: q.question,
+      o: q.options,
+      c: Number(q.correctIndex),
+      e: q.explanation || "No explanation provided."
+    }));
+
+    const valid = mapped.filter(q => q.q && Array.isArray(q.o) && q.o.length === 4 && Number.isInteger(q.c) && q.c >= 0 && q.c <= 3);
+    if (!valid.length) throw new Error("The AI returned an invalid question format.");
+
+    questions = valid; idx = 0; score = 0;
+    renderQ();
+    status.textContent = `Successfully generated ${questions.length} questions from your lectures.`;
+  } catch (error) {
+    status.textContent = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+
+$("search").addEventListener("input",e=>{
+  const v=e.target.value.toLowerCase();
+  document.querySelectorAll("#homeCards .card").forEach(c=>c.style.display=c.innerText.toLowerCase().includes(v)?"":"none");
+});
+
+/* ---------- supabase config / auth ---------- */
+function config(){return {url:localStorage.getItem("dr_url")||"",key:localStorage.getItem("dr_key")||""}}
+
+async function initSupabase(){
+  const c=config();
+  $("projectUrl").value=c.url;
+  $("publishableKey").value=c.key;
+  if(c.url && c.key && window.supabase){
+    supa=window.supabase.createClient(c.url,c.key);
+    $("authPanel").classList.remove("hidden");
+    $("configMessage").textContent="Connection details saved on this device.";
+    try{
+      const {data}=await supa.auth.getSession();
+      if(data && data.session){session=data.session;await checkAdmin();}
+    }catch(e){console.warn(e)}
+  }else{
+    $("authPanel").classList.add("hidden");
+    supa=null;
+  }
+}
+
+$("saveConfig").onclick=()=>{
+  const url=$("projectUrl").value.trim().replace(/\/$/,""), key=$("publishableKey").value.trim();
+  if(!/^https:\/\/.+\.supabase\.co$/.test(url)||!key){
+    $("configMessage").textContent="Please enter a valid Supabase Project URL and Publishable key.";return;
+  }
+  localStorage.setItem("dr_url",url);localStorage.setItem("dr_key",key);
+  initSupabase();
+  $("configMessage").textContent="Saved. Next, sign in with your administrator account.";
+};
+$("clearConfig").onclick=()=>{
+  localStorage.removeItem("dr_url");localStorage.removeItem("dr_key");
+  $("projectUrl").value="";$("publishableKey").value="";
+  initSupabase();
+  $("configMessage").textContent="Saved connection cleared.";
+};
+$("signIn").onclick=async()=>{
+  if(!supa)return;
+  $("authMessage").textContent="Signing in…";
+  const {data,error}=await supa.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});
+  if(error){$("authMessage").textContent=error.message;return}
+  session=data.session;
+  $("authMessage").textContent="Signed in. Checking administrator permission…";
+  await checkAdmin();
+};
+$("signOut").onclick=async()=>{
+  await supa.auth.signOut();session=null;
+  $("uploadPanel").classList.add("hidden");$("signOut").classList.add("hidden");$("signIn").classList.remove("hidden");
+  $("authMessage").textContent="Signed out.";
+  loadLectures();
+};
+
+async function checkAdmin(){
+  const {data,error}=await supa.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
+  if(error){$("authMessage").textContent="Database error: "+error.message;return}
+  if(!data){$("authMessage").textContent="No admin record found for this account.";return}
+  $("authMessage").textContent="Administrator access confirmed.";
+  $("uploadPanel").classList.remove("hidden");
+  $("signOut").classList.remove("hidden");
+  $("signIn").classList.add("hidden");
+  loadLectures();
+}
+
+/* ---------- text extraction ---------- */
+async function extractLectureText(file) {
+  const ext = file.name.split(".").pop().toLowerCase();
+
+  if (ext === "pdf") {
+    const buffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+    let text = "";
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      text += content.items.map(item => item.str).join(" ") + "\n";
+    }
+    return text;
+  }
+
+  if (ext === "pptx") {
+    const zip = await JSZip.loadAsync(file);
+    const slides = Object.keys(zip.files)
+      .filter(name => /^ppt\/slides\/slide\d+\.xml$/.test(name))
+      .sort((a, b) => Number(a.match(/slide(\d+)/)[1]) - Number(b.match(/slide(\d+)/)[1]));
+    let text = "";
+    for (const slide of slides) {
+      const xml = await zip.files[slide].async("text");
+      const doc = new DOMParser().parseFromString(xml, "text/xml");
+      text += Array.from(doc.getElementsByTagName("a:t")).map(n => n.textContent).join(" ") + "\n";
+    }
+    return text;
+  }
+
+  throw new Error("Please use PDF or PPTX format.");
+}
+
+/* ---------- library ---------- */
+function setStatus(msg,bad=false){$("lectureStatus").textContent=msg;$("lectureStatus").className="notice"+(bad?" danger":"")}
+
+async function loadLectures() {
+  const list = $("lectureList");
+  if (!list) return;
+  if (!supa) {
+    setStatus("Connect Supabase in Admin to load the lecture library.");
+    list.innerHTML = "";
+    return;
+  }
+  setStatus("Loading lectures…");
+  const { data, error } = await supa.from("lectures").select("*").order("created_at", { ascending: false });
+  if (error) { setStatus("Could not load lectures: " + error.message, true); list.innerHTML = ""; return; }
+
+  const chosen = filter.value;
+  const term = $("lectureSearch").value.toLowerCase();
+  const rows = (data || []).filter(x => (!chosen || x.specialty === chosen) && (!term || (x.title||"").toLowerCase().includes(term)));
+
+  list.innerHTML = "";
+  if (!rows.length) { setStatus("No lectures found for this selection. An administrator can add the first lecture."); return; }
+  setStatus(`${rows.length} lecture(s) available.`);
+
+  rows.forEach(x => {
+    const d = document.createElement("div"); d.className = "card";
+    const a = document.createElement("a"); a.href = x.file_url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open / Download";
+    const title = document.createElement("h3"); title.textContent = x.title;
+    const p = document.createElement("p"); p.textContent = x.description || "No description";
+    const tag = document.createElement("span"); tag.className = "pill"; tag.textContent = x.specialty;
+    const meta = document.createElement("p"); meta.className = "small muted";
+    meta.textContent = (x.file_name || "Lecture file") + " • " + new Date(x.created_at).toLocaleDateString();
+    const row = document.createElement("div"); row.className = "row"; row.append(a);
+    if (session) {
+      const del = document.createElement("button"); del.textContent = "Delete";
+      del.onclick = () => deleteLecture(x); row.append(del);
+    }
+    d.append(tag, title, p, meta, row);
+    list.append(d);
+  });
+}
+
+async function deleteLecture(x) {
+  if (!confirm("Delete this lecture?")) return;
+  const { error } = await supa.from("lectures").delete().eq("id", x.id);
+  if (error) { alert(error.message); return; }
+  if (x.storage_path) {
+    const { error: storageError } = await supa.storage.from("dental-lectures").remove([x.storage_path]);
+    if (storageError) alert("Lecture record deleted, but file removal failed: " + storageError.message);
+  }
+  await loadLectures();
+}
+
+$("uploadLecture").onclick=async()=>{
+  const title=$("lectureTitle").value.trim(), specialty=$("lectureSubject").value, file=$("lectureFile").files[0], description=$("lectureDescription").value.trim();
+  if(!supa||!session){$("uploadMessage").textContent="Please sign in first.";return}
+  if(!title||!specialty||!file){$("uploadMessage").textContent="Enter a title, specialty and file.";return}
+  const ext=file.name.split(".").pop().toLowerCase();
+  if(!["pdf","pptx"].includes(ext)){$("uploadMessage").textContent="Only PDF and PPTX files are supported. Please convert old .ppt files to .pptx first.";return}
+  if(file.size>50*1024*1024){$("uploadMessage").textContent="This file exceeds the 50 MB upload limit configured for this starter.";return}
+  $("uploadMessage").textContent="Uploading…";
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"), path=`${Date.now()}-${safeName}`;
+  const {error:upErr}=await supa.storage.from("dental-lectures").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+  if(upErr){$("uploadMessage").textContent=upErr.message;return}
+  const {data:pub}=supa.storage.from("dental-lectures").getPublicUrl(path);
+  const {error:dbErr}=await supa.from("lectures").insert({title,specialty,description,file_name:file.name,file_url:pub.publicUrl,storage_path:path});
+  if(dbErr){await supa.storage.from("dental-lectures").remove([path]);$("uploadMessage").textContent=dbErr.message;return}
+  $("uploadMessage").textContent="Lecture uploaded successfully.";
+  $("lectureTitle").value="";$("lectureDescription").value="";$("lectureFile").value="";
+  loadLectures();
+};
+filter.onchange=loadLectures;
+$("lectureSearch").oninput=loadLectures;
+
+// Keep the learning hub visible even if browser storage or a third-party service fails.
+window.addEventListener("error", event => {
+  console.error("Dental Reference error:", event.error || event.message);
+});
+window.addEventListener("unhandledrejection", event => {
+  console.error("Dental Reference async error:", event.reason);
+});
+
+renderQ();
+initSupabase().catch(error => {
+  console.warn("Supabase initialization was skipped:", error);
+  const message = $("configMessage");
+  if (message) message.textContent = "The site is available, but the saved library connection could not be loaded. Check browser storage and Supabase settings.";
+});
+</script></body></html>
