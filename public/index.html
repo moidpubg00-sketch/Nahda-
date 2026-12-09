@@ -1,4 +1,4 @@
-<!doctype html>
+	<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -165,6 +165,46 @@ footer {
   }
 }
 
+/* ADMIN STATISTICS */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.stat-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.stat-card span {
+  font-size: 24px;
+}
+
+.stat-card strong {
+  font-size: 27px;
+  color: var(--primary);
+}
+
+.stat-card small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media(max-width:600px) {
+  .stats-grid { gap: 7px; }
+  .stat-card { padding: 12px 5px; }
+  .stat-card strong { font-size: 22px; }
+  .stat-card span { font-size: 20px; }
+}
 </style></head>
 <body>
 <header><div class="brand">🦷 DENTAL REFERENCE</div><h1>Your Dental Learning Hub</h1><p>Learn • Practice • Explore • Improve</p></header>
@@ -244,6 +284,32 @@ footer {
     <button id="removeBanner" type="button">Remove banner</button>
     <span id="bannerMessage" class="muted small"></span>
   </div>
+</div>
+<div id="statsAdmin" class="card hidden" style="margin-top:14px">
+  <h3>📊 Dashboard Statistics</h3>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>📚</span>
+      <strong id="totalLectures">--</strong>
+      <small>Total Lectures</small>
+    </div>
+
+    <div class="stat-card">
+      <span>📖</span>
+      <strong id="totalSubjects">--</strong>
+      <small>Total Subjects</small>
+    </div>
+
+    <div class="stat-card">
+      <span>👁️</span>
+      <strong id="totalVisits">--</strong>
+      <small>Total Visits</small>
+    </div>
+  </div>
+
+  <button type="button" id="refreshStats">Refresh Statistics</button>
+  <p id="statsMessage" class="muted small"></p>
 </div>
 </section>
 </main>
@@ -535,8 +601,14 @@ $("signOut").onclick = async () => {
 function updateAdminUI() {
   $("guideAdmin").classList.toggle("hidden", !isAdmin);
   $("bannerAdmin").classList.toggle("hidden", !isAdmin);
+  $("statsAdmin").classList.toggle("hidden", !isAdmin);
+
   renderGuides();
   renderSchedule();
+
+  if (isAdmin) {
+    loadStats();
+  }
 }
 
 async function checkAdmin() {
@@ -651,6 +723,53 @@ const CATEGORIES = [
 ];
 const BUCKET = "dental-lectures";
 
+// ADMIN DASHBOARD STATISTICS
+
+async function loadStats() {
+  if (!supa || !isAdmin) return;
+
+  const msg = $("statsMessage");
+  msg.textContent = "Loading statistics...";
+
+  try {
+    // Total lectures
+    const { count: lecturesCount, error: lecturesError } =
+      await supa.from("lectures")
+      .select("*", { count: "exact", head: true });
+
+    if (lecturesError) throw lecturesError;
+
+    // Total subjects
+    const { data: subjects, error: subjectsError } =
+      await supa.from("lectures")
+      .select("specialty");
+
+    if (subjectsError) throw subjectsError;
+
+    const uniqueSubjects = new Set(
+      (subjects || [])
+        .map(item => item.specialty?.trim())
+        .filter(Boolean)
+    );
+
+    // Total visits
+    const { count: visitsCount, error: visitsError } =
+      await supa.from("site_visits")
+      .select("*", { count: "exact", head: true });
+
+    if (visitsError) throw visitsError;
+
+    $("totalLectures").textContent = lecturesCount ?? 0;
+    $("totalSubjects").textContent = uniqueSubjects.size;
+    $("totalVisits").textContent = visitsCount ?? 0;
+
+    msg.textContent = "Statistics updated successfully.";
+
+  } catch (error) {
+    msg.textContent = "Error: " + error.message;
+  }
+}
+
 // HOME BANNER
 let currentBannerPath = null;
 
@@ -697,6 +816,7 @@ $("bannerFile").addEventListener("change", () => {
   $("bannerPreview").append(preview);
 });
 
+$("refreshStats").addEventListener("click", loadStats);
 $("saveBanner").onclick = async () => {
   const msg = $("bannerMessage");
   const file = $("bannerFile").files[0];
