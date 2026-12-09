@@ -903,7 +903,7 @@ $("addQuestion").addEventListener("click", async () => {
   msg.textContent = "Saving question...";
 
   try {
-    const { error } = await supa.from("student_questions").insert({
+    const { error } = await supa.from("questions").insert({
       specialty,
       topic,
       question,
@@ -1083,7 +1083,7 @@ async function generateQuestionsForLecture(x, btn) {
       specialty: x.specialty, topic: x.title, question: q.question, options: q.options,
       correct_answer: ["A", "B", "C", "D"][q.correctIndex], explanation: q.explanation || "", is_published: true
     }));
-    const { error } = await supa.from("student_questions").insert(rows);
+    const { error } = await supa.from("questions").insert(rows);
     if (error) throw new Error("Questions were generated but could not be saved. Check that the administrator account can add questions to the question table.");
     btn.textContent = `✓ ${rows.length} questions added`;
     if ($("questionList")) await loadQuestions();
@@ -1600,15 +1600,15 @@ function guideNavBar(crumbText, onBack, backLabel) {
   nav.append(el("div", { class: "crumb" }, back, el("span", { text: "  " + crumbText })));
 }
 
-function guideTitleCard(g) {
+function guideTitleCard(g, showPreview) {
   const cat = guideCat(g.category);
   const firstLine = (g.steps || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || "";
   const preview = firstLine.length > 140 ? firstLine.slice(0, 140) + "…" : firstLine;
   const card = el("div", { class: "card guide guide-item", role: "button", tabindex: "0" },
     el("span", { class: "pill", text: cat.icon + " " + cat.label }),
     el("h3", { text: g.title }),
-    preview ? el("p", { class: "preview", text: preview + " — tap to view steps & photos." }) : el("p", { class: "preview", text: "Tap to view steps & photos." }));
-  const open = () => { selectedGuide = g; renderGuides(); };
+    (showPreview === false) ? null : (preview ? el("p", { class: "preview", text: preview + " — tap to view steps & photos." }) : el("p", { class: "preview", text: "Tap to view steps & photos." })));
+  const open = () => { if (guideSearch.trim()) { guideSearch = ""; const s = $("guideSearch"); if (s) s.value = ""; } selectedGuide = g; renderGuides(); };
   card.onclick = open;
   card.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
   return card;
@@ -1709,7 +1709,7 @@ function renderGuides() {
       return;
     }
     status.className = "notice"; status.textContent = `${rows.length} guide(s) found. Tap a title to open it.`;
-    rows.forEach(g => list.append(guideTitleCard(g)));
+    rows.forEach(g => list.append(guideTitleCard(g, false)));
     return;
   }
   // Level 3: one guide's detail (steps + photos).
