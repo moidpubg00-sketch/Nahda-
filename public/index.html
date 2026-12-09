@@ -528,6 +528,18 @@ async function initSupabase() {
 
     if (c.url && c.key && window.supabase) {
       supa = window.supabase.createClient(c.url, c.key);
+// RECORD SITE VISIT
+if (!visitRecorded) {
+  const { error: visitError } = await supa
+    .from("site_visits")
+    .insert({});
+
+  if (visitError) {
+    console.warn("Visit recording error:", visitError.message);
+  } else {
+    visitRecorded = true;
+  }
+}
       $("authPanel").classList.remove("hidden");
       $("configMessage").textContent = "Connected to the library.";
 
@@ -772,6 +784,7 @@ async function loadStats() {
 
 // HOME BANNER
 let currentBannerPath = null;
+let visitRecorded = false;
 
 async function loadBanner() {
   if (!supa) return;
