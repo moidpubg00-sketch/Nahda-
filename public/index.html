@@ -56,6 +56,14 @@ h2{margin-top:0;color:var(--primary-dark)}
 .between{justify-content:space-between}
 footer{text-align:center;color:var(--muted);padding:30px}
 .pill{display:inline-block;background:var(--sky-2);color:var(--primary-dark);padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+#lectureList{display:flex;flex-wrap:wrap;gap:10px}
+.lecture-bubble{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--sky);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;box-shadow:0 3px 10px rgba(47,143,216,.08);transition:transform .18s,box-shadow .18s;max-width:100%}
+.lecture-bubble:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(47,143,216,.16)}
+.lecture-bubble .lec-icon{flex:none}
+.lecture-bubble .lec-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lecture-bubble .pill{font-size:11px;padding:2px 8px;flex:none}
+.lecture-admin{display:inline-flex;gap:6px;align-items:center;flex:none}
+.lecture-admin button{padding:4px 10px;font-size:12px}
 .small{font-size:13px}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .formgrid .full{grid-column:1/-1}
@@ -1250,27 +1258,27 @@ async function loadLectures() {
   renderSubjects($("subjectSearch").value);
 
   rows.forEach(x => {
-    const d = document.createElement("div"); d.className = "card";
-    const a = document.createElement("a"); a.href = x.file_url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open / Download";
-    a.style.cssText = "color:#1b6aa8;font-weight:bold;text-decoration:none";
-    const title = document.createElement("h3"); title.textContent = x.title;
-    const p = document.createElement("p"); p.textContent = x.description || "No description";
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "display:inline-flex;align-items:center;gap:6px;max-width:100%";
+    const a = document.createElement("a");
+    a.href = x.file_url; a.target = "_blank"; a.rel = "noopener"; a.className = "lecture-bubble"; a.title = x.title;
+    const icon = document.createElement("span"); icon.className = "lec-icon"; icon.textContent = "📚";
+    const title = document.createElement("span"); title.className = "lec-title"; title.textContent = x.title;
     const tag = document.createElement("span"); tag.className = "pill"; tag.textContent = displaySubject(x.specialty);
-    const meta = document.createElement("p"); meta.className = "small muted";
-    meta.textContent = (x.file_name || "Lecture file") + " • " + new Date(x.created_at).toLocaleDateString();
-    const row = document.createElement("div"); row.className = "row"; row.append(a);
+    a.append(icon, title, tag);
+    wrap.append(a);
     if (isAdmin && session) {
+      const admin = document.createElement("div"); admin.className = "lecture-admin";
       const gen = document.createElement("button");
       gen.textContent = "✨ Generate questions";
       gen.onclick = () => generateQuestionsForLecture(x, gen);
-      row.append(gen);
       const del = document.createElement("button");
       del.textContent = "Delete";
       del.onclick = () => deleteLecture(x);
-      row.append(del);
+      admin.append(gen, del);
+      wrap.append(admin);
     }
-    d.append(tag, title, p, meta, row);
-    list.append(d);
+    list.append(wrap);
   });
 }
 
