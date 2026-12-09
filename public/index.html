@@ -1,4 +1,4 @@
-	<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -205,11 +205,140 @@ footer {
   .stat-card strong { font-size: 22px; }
   .stat-card span { font-size: 20px; }
 }
+/* =========================
+   DARK MODE THEME
+========================= */
+
+html[data-theme="dark"] {
+  --primary: #54b6f5;
+  --primary-2: #80ccff;
+  --primary-dark: #a4d9ff;
+  --sky: #1c3045;
+  --sky-2: #263e56;
+  --bg: #101b29;
+  --ink: #e5eff9;
+  --muted: #9aafc4;
+  --line: #2b4055;
+  --border: #2b4055;
+  --shadow: 0 8px 24px rgba(0,0,0,.25);
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background: #101b29;
+  color: var(--ink);
+}
+
+html[data-theme="dark"] body {
+  background: linear-gradient(
+    180deg,
+    #17283b 0,
+    #101b29 360px,
+    #0d1723 100%
+  );
+}
+
+html[data-theme="dark"] nav,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .day,
+html[data-theme="dark"] .tile,
+html[data-theme="dark"] .chip {
+  background: #192a3d;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .lec .tools button {
+  background: #142438;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] label,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] .sgroup h3,
+html[data-theme="dark"] .addbox summary {
+  color: var(--primary-2);
+}
+
+html[data-theme="dark"] .dayhead.normal-head {
+  background: #263e56;
+  color: #c5e5ff;
+}
+
+html[data-theme="dark"] .dayhead.today-head {
+  background: #174b75;
+  color: white;
+}
+
+html[data-theme="dark"] .lec {
+  background: #1c3045;
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .lec .time {
+  color: #80ccff;
+}
+
+html[data-theme="dark"] .lec .ltitle {
+  color: #e5eff9;
+}
+
+html[data-theme="dark"] .lec .lplace {
+  color: #9aafc4;
+}
+
+html[data-theme="dark"] .addbox {
+  background: #192a3d;
+  border-color: #38536d;
+}
+
+html[data-theme="dark"] .steps,
+html[data-theme="dark"] .notice {
+  background: #1c3045;
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .setup pre {
+  background: #142438;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .stat-card {
+  background: #142438;
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .home-banner {
+  background: #192a3d;
+}
+
+html[data-theme="dark"] .tile:hover {
+  background: #263e56;
+}
+
+html[data-theme="dark"] .pill {
+  background: #263e56;
+  color: #a4d9ff;
+}
+
+html[data-theme="dark"] .empty {
+  color: #829bb2;
+}
 </style></head>
 <body>
 <header><div class="brand">🦷 DENTAL REFERENCE</div><h1>Your Dental Learning Hub</h1><p>Learn • Practice • Explore • Improve</p></header>
 <nav>
-<button class="navbtn active" data-page="home">Home</button><button class="navbtn" data-page="subjects">Subjects</button><button class="navbtn" data-page="practical">Practical Guide</button><button class="navbtn" data-page="library">Lecture Library</button><button class="navbtn" data-page="admin">Admin</button>
+  <button class="navbtn active" data-page="home">Home</button>
+  <button class="navbtn" data-page="subjects">Subjects</button>
+  <button class="navbtn" data-page="practical">Practical Guide</button>
+  <button class="navbtn" data-page="library">Lecture Library</button>
+  <button class="navbtn" data-page="admin">Admin</button>
+  <button id="themeToggle" type="button" aria-label="Toggle dark mode">🌙</button>
 </nav>
 <main>
 <section id="home">
@@ -780,6 +909,45 @@ async function loadStats() {
   } catch (error) {
     msg.textContent = "Error: " + error.message;
   }
+}
+
+// DARK MODE
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+
+  document.documentElement.setAttribute(
+    "data-theme",
+    isDark ? "dark" : "light"
+  );
+
+  const button = $("themeToggle");
+
+  if (button) {
+    button.textContent = isDark ? "☀️" : "🌙";
+    button.setAttribute(
+      "aria-label",
+      isDark ? "Switch to light mode" : "Switch to dark mode"
+    );
+  }
+}
+
+const savedTheme =
+  localStorage.getItem("dental-reference-theme") || "light";
+
+applyTheme(savedTheme);
+
+const themeButton = $("themeToggle");
+
+if (themeButton) {
+  themeButton.addEventListener("click", () => {
+    const currentTheme =
+      document.documentElement.getAttribute("data-theme");
+
+    const nextTheme = currentTheme === "dark" ? "light" : "dark";
+
+    localStorage.setItem("dental-reference-theme", nextTheme);
+    applyTheme(nextTheme);
+  });
 }
 
 // HOME BANNER
