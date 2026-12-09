@@ -20,6 +20,13 @@ header>*{position:relative}
 header h1{font-size:clamp(19px,3vw,26px);margin:6px 0 4px}
 header p{color:#eaf6ff;margin:0;font-size:13px}
 nav{display:flex;gap:6px;flex-wrap:wrap;background:#fff;padding:8px 10px;margin:-20px auto 0;width:calc(100% - 24px);max-width:1100px;border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line);position:sticky;top:10px;z-index:5}
+#themeBar{display:flex;justify-content:flex-end;max-width:1100px;margin:0 auto;padding:10px 14px 0}
+#themeBar button{padding:6px 12px;font-size:16px;line-height:1}
+.update-row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);cursor:pointer;margin-bottom:8px}
+.update-row:hover{border-color:var(--primary)}
+.update-icon{font-size:20px;flex:none}
+.update-title{font-weight:700}
+.update-meta{font-size:12px;color:var(--muted)}
 button{border:0;border-radius:12px;padding:11px 16px;background:var(--sky);color:var(--primary-dark);font:inherit;font-weight:700;cursor:pointer;transition:.18s}
 button:hover{background:var(--sky-2);transform:translateY(-1px)}
 button:disabled{opacity:.5;cursor:not-allowed;transform:none}
@@ -139,9 +146,8 @@ header{padding:12px 16px 30px;border-radius:0 0 18px 18px}
 header h1{font-size:19px;margin:4px 0 2px}
 header p{font-size:12px}
 .brand{font-size:12px}
-nav{position:relative;top:auto;margin-top:-16px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px}
-nav::-webkit-scrollbar{display:none}
-nav button{white-space:nowrap;flex:none;padding:9px 13px;font-size:14px}
+nav{position:relative;top:auto;margin-top:-16px;flex-wrap:wrap;overflow:visible;padding:6px}
+nav button{white-space:normal;flex:1 1 30%;padding:8px 6px;font-size:13px;text-align:center}
 main{margin:18px auto}
 h2{font-size:20px}
 .formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}}
@@ -400,6 +406,7 @@ html[data-theme="dark"] .lec.lecture-active{background:#14532d !important;border
 html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.lecture-active .ltitle,html[data-theme="dark"] .lec.lecture-active .lplace{color:#dcfce7 !important}
 </style></head>
 <body>
+<div id="themeBar"><button id="themeToggle" type="button" aria-label="Toggle dark mode">🌙</button></div>
 <header><div class="brand">🦷 DENTAL REFERENCE</div><h1>Your Dental Learning Hub</h1><p>Learn • Practice • Explore • Improve</p></header>
 <nav>
   <button class="navbtn active" data-page="home">Home</button>
@@ -408,13 +415,17 @@ html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.l
   <button class="navbtn" data-page="questions">Question Bank</button>
   <button class="navbtn" data-page="library">Lecture Library</button>
   <button class="navbtn" data-page="admin">Admin</button>
-  <button id="themeToggle" type="button" aria-label="Toggle dark mode">🌙</button>
 </nav>
 <main>
 <section id="home">
   <div id="homeBannerText" class="batch8-banner"><img src="hero.webp" alt="Batch 8 dental students" onerror="this.style.display='none'"><div class="batch8-overlay"><strong>Batch 8</strong><span>Dental Students — lectures, practical guides and questions, all in one place</span></div></div>
   <div id="homeBanner" class="home-banner hidden">
     <img id="homeBannerImage" alt="Dental Reference banner">
+  </div>
+  <div class="card" id="updatesCard">
+    <h2 style="margin-bottom:4px">🔔 Latest Updates</h2>
+    <p class="muted" style="margin:0 0 12px">New lectures and guides appear here automatically.</p>
+    <div id="updatesList"><p class="muted">Loading updates…</p></div>
   </div>
   <div class="card">
     <div class="row between">
@@ -659,6 +670,8 @@ subjects.forEach(s => {
 });
 // Lecture counts per subject (display name), filled in by loadLectures().
 let lectureCounts = {}, lectureCountsLoaded = false;
+// All lectures, kept for the Latest Updates card on Home.
+let allLectures = [];
 
 function renderSubjects(term) {
   const box = $("subjectGroups");
@@ -928,6 +941,7 @@ if (!visitRecorded) {
 
       await loadSchedule();
       await loadLectures();
+      await loadGuides();
       await loadQuestions();
       await loadBanner();
 
@@ -1122,7 +1136,9 @@ async function loadLectures() {
   setStatus("Loading lectures…");
   list.innerHTML = "";
   const { data, error } = await supa.from("lectures").select("*").order("created_at", { ascending: false });
-  if (error) { setStatus("Could not load lectures: " + error.message, true); list.innerHTML = ""; return; }
+  if (error) { setStatus("Could not load lectures: " + error.message, true); list.innerHTML = ""; allLectures = []; renderUpdates(); return; }
+  allLectures = data || [];
+  renderUpdates();
 
   const chosen = filter.value;
   const term = $("lectureSearch").value.toLowerCase();
@@ -1253,7 +1269,7 @@ async function loadQuestions() {
 
   if (error) {
     console.warn("Question Bank load failed:", error.message);
-    status.textContent = "The Question Bank could not be loaded right now. Please try again later — if you are the administrator, check the question table permissions in Supabase. Only 1 lecture has been uploaded so far (General Epidemiology, Dental Public Health, Dr Mohamed Alawad, Semester 9 Lecture 1), and questions will appear here as more lectures are uploaded.";
+    status.textContent = "The Question Bank could not be loaded right now. Please try again later — if you are the administrator, check the question table permissions in Supabase. Questions will appear here as lectures are uploaded.";
     return;
   }
 
@@ -1289,7 +1305,7 @@ async function loadQuestions() {
   );
 
   if (!rows.length) {
-    status.textContent = "No questions yet — only 1 lecture has been uploaded so far (General Epidemiology, Dental Public Health, Dr Mohamed Alawad, Semester 9 Lecture 1). Questions will appear here as more lectures are uploaded. Next step: upload a lecture in the Admin page, then use ✨ Generate questions on it in the Lecture Library.";
+    status.textContent = "No questions yet. Questions will appear here as lectures are uploaded. Next step: upload a lecture in the Admin page, then use ✨ Generate questions on it in the Lecture Library.";
     return;
   }
 
@@ -1847,12 +1863,14 @@ async function loadGuides() {
     status.className = "notice";
     status.textContent = "The shared Practical Guides are temporarily unavailable. Please check the Supabase connection.";
     list.innerHTML = ""; guides = [];
+    renderUpdates();
     return;
   }
   status.className = "notice"; status.textContent = "Loading guides…";
   const { data, error } = await supa.from("practical_guides").select("*").order("created_at", { ascending: false });
   if (error) {
     guides = []; list.innerHTML = "";
+    renderUpdates();
     const missing = /practical_guides|does not exist|schema cache/i.test(error.message || "") || error.code === "42P01" || error.code === "PGRST205";
     if (missing) showSetupNotice();
     else { status.className = "notice danger"; status.textContent = "Could not load guides: " + error.message; }
@@ -1860,6 +1878,39 @@ async function loadGuides() {
   }
   guides = data || [];
   renderGuides();
+  renderUpdates();
+}
+
+// LATEST UPDATES (Home card): the 8 newest lectures + practical guides,
+// newest first. Fully data-driven — anything added later in Supabase shows
+// here automatically. Called whenever lectures or guides finish loading.
+function renderUpdates() {
+  const list = $("updatesList");
+  if (!list) return;
+  const items = [];
+  (allLectures || []).forEach(x => items.push({ kind: "lecture", icon: "📚", title: x.title || "Untitled lecture", sub: displaySubject(x.specialty), date: x.created_at }));
+  (guides || []).forEach(g => items.push({ kind: "guide", icon: "🩺", title: g.title || "Untitled guide", sub: guideCat(g.category).label, date: g.created_at, category: g.category }));
+  items.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+  const rows = items.slice(0, 8);
+  list.innerHTML = "";
+  if (!rows.length) { list.innerHTML = "<p class=\"muted\">No updates yet.</p>"; return; }
+  rows.forEach(it => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "update-row";
+    const d = it.date ? new Date(it.date) : null;
+    const dateText = (d && !isNaN(d)) ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+    const icon = document.createElement("span"); icon.className = "update-icon"; icon.textContent = it.icon;
+    const body = document.createElement("span");
+    const t = document.createElement("span"); t.className = "update-title"; t.textContent = it.title;
+    const m = document.createElement("span"); m.className = "update-meta"; m.textContent = (it.sub ? it.sub + " • " : "") + dateText;
+    body.append(t, document.createElement("br"), m);
+    btn.append(icon, body);
+    btn.onclick = () => {
+      if (it.kind === "lecture") { show("library"); }
+      else { show("practical"); guideFilter = it.category || ""; selectedGuide = null; renderGuides(); }
+    };
+    list.append(btn);
+  });
 }
 
 // Search helpers: normalise British/American spelling (anaesthesia ->
