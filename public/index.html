@@ -1884,14 +1884,38 @@ async function loadGuides() {
 // practical guides, newest first, as small Arabic rows. Fully data-driven
 // — anything added later in Supabase shows here automatically. Called
 // whenever lectures or guides finish loading.
+//
+// A notification disappears once the person has seen it: when the bell
+// panel is opened, every notification shown is marked seen (stored in
+// localStorage) and never rendered again.
+const SEEN_NOTIFS_KEY = "dental-reference-seen-notifs";
+let lastNotifKeys = [];
+function getSeenNotifs() {
+  try {
+    const v = JSON.parse(localStorage.getItem(SEEN_NOTIFS_KEY) || "[]");
+    return new Set(Array.isArray(v) ? v : []);
+  } catch (e) { return new Set(); }
+}
+function markNotifsSeen(keys) {
+  try {
+    const seen = getSeenNotifs();
+    (keys || []).forEach(k => seen.add(k));
+    localStorage.setItem(SEEN_NOTIFS_KEY, JSON.stringify([...seen]));
+  } catch (e) {}
+}
 function renderNotifications() {
   const panel = $("notifList");
   const badge = $("notifCount");
   const items = [];
-  (allLectures || []).forEach(x => items.push({ kind: "lecture", title: x.title || "Untitled lecture", date: x.created_at }));
-  (guides || []).forEach(g => items.push({ kind: "guide", title: g.title || "Untitled guide", date: g.created_at, category: g.category }));
+  (allLectures || []).forEach(x => items.push({ kind: "lecture", key: "lecture-" + x.id, title: x.title || "Untitled lecture", date: x.created_at }));
+  (guides || []).forEach(g => items.push({ kind: "guide", key: "guide-" + g.id, title: g.title || "Untitled guide", date: g.created_at, category: g.category }));
   items.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
-  const rows = items.slice(0, 8);
+  // While the panel is open the rows stay readable; filtering applies on
+  // the next render after it closes.
+  const panelOpen = $("notifPanel") && !$("notifPanel").classList.contains("hidden");
+  const seen = panelOpen ? new Set() : getSeenNotifs();
+  const rows = items.filter(it => !seen.has(it.key)).slice(0, 8);
+  lastNotifKeys = rows.map(it => it.key);
   if (badge) {
     badge.textContent = String(rows.length);
     badge.classList.toggle("hidden", rows.length === 0);
@@ -1917,6 +1941,8 @@ function renderNotifications() {
 function closeNotifPanel() {
   const panel = $("notifPanel");
   if (panel) panel.classList.add("hidden");
+  // Seen notifications are gone for good once the panel closes.
+  renderNotifications();
 }
 
 const notifBell = $("notifBell");
@@ -1924,7 +1950,19 @@ if (notifBell) {
   notifBell.addEventListener("click", (e) => {
     e.stopPropagation();
     const panel = $("notifPanel");
-    if (panel) panel.classList.toggle("hidden");
+    if (!panel) return;
+    const opening = panel.classList.contains("hidden");
+    panel.classList.toggle("hidden");
+    if (opening) {
+      // Opening the panel = the person has seen these notifications:
+      // mark them seen and clear the badge right away. The rows stay
+      // visible while the panel is open.
+      markNotifsSeen(lastNotifKeys);
+      const badge = $("notifCount");
+      if (badge) { badge.textContent = "0"; badge.classList.add("hidden"); }
+    } else {
+      renderNotifications();
+    }
   });
 }
 document.addEventListener("click", (e) => {
