@@ -446,11 +446,6 @@ html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.l
       <div class="row"><button class="primary" id="saveLecture" type="button">Add to schedule</button><button id="cancelLecture" class="hidden" type="button">Cancel edit</button><span id="schedMsg" class="muted small"></span></div>
     </details>
   </div>
-  <input class="search" id="search" placeholder="Search the quick links below…">
-  <div class="grid" id="homeCards">
-    <div class="card"><div class="icon">📚</div><h3>Dental Subjects</h3><p>Browse the dental specialties and open their lectures.</p><button class="primary" data-go="subjects">Explore subjects</button></div>
-    <div class="card"><div class="icon">🩺</div><h3>Practical Guide</h3><p>Step-by-step practical procedures with photos and explanations.</p><button class="primary" data-go="practical">Open guide</button></div>
-    <div class="card"><div class="icon">📂</div><h3>Lecture Library</h3><p>Find PDF and PowerPoint lectures arranged by specialty.</p><button class="primary" data-go="library">Browse lectures</button></div>
   </div>
 </section>
 
@@ -721,7 +716,8 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-specialty]");
   if (b) { filter.value = b.dataset.specialty; show("library"); }
 });
-$("search").addEventListener("input", e => {
+const searchEl = $("search");
+if (searchEl) searchEl.addEventListener("input", e => {
   const v = e.target.value.toLowerCase();
   document.querySelectorAll("#homeCards .card").forEach(c => c.style.display = c.innerText.toLowerCase().includes(v) ? "" : "none");
 });
