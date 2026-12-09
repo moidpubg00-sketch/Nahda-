@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#2f8fd8">
 <meta name="google-site-verification" content="qML0Eeux7l95kqn0q61QnVqHP6w8braeGyIvJwdnlhs" />
-<title>Moii Nahda</title>
+<title>Batch 8 | Dental Students</title>
 <style>
 :root{--primary:#2f8fd8;--primary-2:#62b9f2;--primary-dark:#1b6aa8;--sky:#eaf5fd;--sky-2:#d6ebfa;--bg:#f4faff;--ink:#17324b;--muted:#60798f;--line:#dcebf7;--border:#dcebf7;--shadow:0 8px 24px rgba(47,143,216,.12)}
 *{box-sizing:border-box}
@@ -72,6 +72,12 @@ footer{text-align:center;color:var(--muted);padding:30px}
 .home-banner-text .hb-icon{font-size:34px;flex:none}
 .home-banner-text strong{display:block;font-size:19px}
 .home-banner-text span{font-size:13px;opacity:.92;line-height:1.5}
+.batch8-banner{position:relative;border-radius:18px;overflow:hidden;margin:0 0 16px;box-shadow:var(--shadow);min-height:190px;background:linear-gradient(135deg,var(--primary),var(--primary-2));display:flex;align-items:flex-end}
+.batch8-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.batch8-overlay{position:relative;z-index:1;width:100%;padding:22px;background:linear-gradient(90deg,rgba(23,75,117,.92) 0%,rgba(23,75,117,.65) 55%,rgba(23,75,117,.15) 100%);color:#fff}
+.batch8-overlay strong{display:block;font-size:32px;line-height:1.1}
+.batch8-overlay span{font-size:14px;opacity:.95;line-height:1.5}
+@media(max-width:600px){.batch8-banner{min-height:150px}.batch8-overlay strong{font-size:26px}}
 .steps-list{line-height:1.75;background:var(--sky);border-left:4px solid var(--primary-2);padding:14px 14px 14px 36px;border-radius:10px;margin:12px 0}
 .steps-list li{margin:8px 0}
 .schedule-mobile{display:none}
@@ -406,7 +412,7 @@ html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.l
 </nav>
 <main>
 <section id="home">
-  <div id="homeBannerText" class="home-banner-text"><div class="hb-icon">🦷</div><div><strong>Moii Nahda</strong><span>Dental Reference</span></div></div>
+  <div id="homeBannerText" class="batch8-banner"><img src="hero.webp" alt="Batch 8 dental students" onerror="this.style.display='none'"><div class="batch8-overlay"><strong>Batch 8</strong><span>Dental Students — lectures, practical guides and questions, all in one place</span></div></div>
   <div id="homeBanner" class="home-banner hidden">
     <img id="homeBannerImage" alt="Dental Reference banner">
   </div>
@@ -1558,7 +1564,7 @@ async function loadBanner() {
   const box = $("homeBanner");
 
   // The stored banner is a personal football-celebration photo, not a
-  // dental banner, so it is never shown. The built-in dental text banner
+  // dental banner, so it is never shown. The built-in Batch 8 banner
   // (see #homeBannerText) is always shown instead. A future banner uploaded
   // by the administrator will be shown; only this one file is suppressed.
   const suppressedBanner = "home-banner-1796787568173.jpg";
