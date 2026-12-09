@@ -92,6 +92,14 @@ footer{text-align:center;color:var(--muted);padding:30px}
 .steps-list{line-height:1.75;background:var(--sky);border-left:4px solid var(--primary-2);padding:14px 14px 14px 36px;border-radius:10px;margin:12px 0}
 .steps-list li{margin:8px 0}
 .schedule-mobile{display:none}
+.countdown{display:flex;gap:10px;margin-top:14px}
+.cd-box{flex:1;background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;border-radius:14px;padding:12px 6px;text-align:center;box-shadow:0 4px 12px rgba(47,143,216,.25)}
+.cd-num{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.cd-label{display:block;font-size:11px;opacity:.9;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+.nextlec-title{font-size:18px;font-weight:800;margin:6px 0 2px}
+.nextlec-meta{color:var(--muted);font-size:14px;line-height:1.6}
+.qotd-q{font-size:17px;font-weight:700;line-height:1.6;margin:8px 0}
+@media(max-width:600px){.cd-num{font-size:22px}}
 @media(max-width:720px){
 .schedule{display:none}
 .schedule-mobile{display:block;margin-top:14px}
@@ -445,6 +453,22 @@ html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.l
       </div>
       <div class="row"><button class="primary" id="saveLecture" type="button">Add to schedule</button><button id="cancelLecture" class="hidden" type="button">Cancel edit</button><span id="schedMsg" class="muted small"></span></div>
     </details>
+  </div>
+  <div class="card" id="nextLectureCard">
+    <h2 style="margin-bottom:4px">⏰ Next Lecture</h2>
+    <p class="muted" style="margin:0">المحاضرة الجاية</p>
+    <div id="nextLectureBody"><p class="muted">Loading…</p></div>
+    <div class="countdown" id="nextCountdown" style="display:none">
+      <div class="cd-box"><span class="cd-num" id="cdDays">00</span><span class="cd-label">Days</span></div>
+      <div class="cd-box"><span class="cd-num" id="cdHours">00</span><span class="cd-label">Hours</span></div>
+      <div class="cd-box"><span class="cd-num" id="cdMins">00</span><span class="cd-label">Minutes</span></div>
+      <div class="cd-box"><span class="cd-num" id="cdSecs">00</span><span class="cd-label">Seconds</span></div>
+    </div>
+  </div>
+  <div class="card" id="qotdCard">
+    <h2 style="margin-bottom:4px">❓ Question of the Day</h2>
+    <p class="muted" style="margin:0">سؤال اليوم</p>
+    <div id="qotdBody"><p class="muted">Loading…</p></div>
   </div>
   </div>
 </section>
@@ -833,6 +857,7 @@ function renderSchedule() {
       panel.append(el("div", { class: "no-lecture", text: "Loading…" }));
       mobile.append(panel);
     }
+    renderNextLecture();
     return;
   }
   // Desktop: compact bubble grid, one card per day.
@@ -871,6 +896,7 @@ function renderSchedule() {
     items.forEach(x => panel.append(scheduleLectureEl(x, day)));
     mobile.append(panel);
   }
+  renderNextLecture();
 }
 $("saveLecture").onclick = async () => {
   if (!supa || !session || !isAdmin) { $("schedMsg").textContent = "Administrator access is required."; return; }
@@ -889,6 +915,82 @@ $("saveLecture").onclick = async () => {
   resetLecForm();
   await loadSchedule();
 };
+
+// ---------- Next Lecture + countdown (Africa/Khartoum) ----------
+let nextLectureTarget = null;
+function khartoumParts() {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Khartoum", year: "numeric", month: "numeric", day: "numeric", weekday: "long", hour: "numeric", minute: "numeric", second: "numeric", hour12: false }).formatToParts(new Date());
+  const get = t => (parts.find(p => p.type === t) || {}).value;
+  let h = Number(get("hour") || 0); if (h === 24) h = 0;
+  return { year: Number(get("year")), month: Number(get("month")), day: Number(get("day")), weekday: get("weekday"), hour: h, minute: Number(get("minute") || 0), second: Number(get("second") || 0) };
+}
+function khartoumDayOfYear(p) {
+  return Math.floor((Date.UTC(p.year, p.month - 1, p.day) - Date.UTC(p.year, 0, 1)) / 86400000) + 1;
+}
+function renderNextLecture() {
+  const body = $("nextLectureBody"), cd = $("nextCountdown");
+  if (!body) return;
+  if (!scheduleLoaded) { body.innerHTML = "<p class=\"muted\">Loading…</p>"; if (cd) cd.style.display = "none"; nextLectureTarget = null; return; }
+  if (!schedule.length) { body.innerHTML = "<p class=\"muted\">No lectures scheduled yet.</p>"; if (cd) cd.style.display = "none"; nextLectureTarget = null; return; }
+  const now = khartoumParts();
+  const nowMinutes = now.hour * 60 + now.minute;
+  let found = null, foundDate = null;
+  for (let off = 0; off < 7 && !found; off++) {
+    const idx = (DAYS.indexOf(now.weekday) + off) % 7;
+    const dayName = DAYS[idx];
+    const items = schedule.filter(x => x.day === dayName).sort((a, b) => (a.start || "").localeCompare(b.start || ""));
+    for (const x of items) {
+      const sp = (x.start || "").slice(0, 5).split(":").map(Number);
+      const sm = (sp[0] || 0) * 60 + (sp[1] || 0);
+      if (off === 0 && sm <= nowMinutes) continue;
+      found = x;
+      const d = new Date(Date.UTC(now.year, now.month - 1, now.day + off));
+      foundDate = { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+      break;
+    }
+  }
+  if (!found) { body.innerHTML = "<p class=\"muted\">No lectures scheduled yet.</p>"; if (cd) cd.style.display = "none"; nextLectureTarget = null; return; }
+  const sp = (found.start || "00:00").slice(0, 5).split(":").map(Number);
+  nextLectureTarget = Date.UTC(foundDate.year, foundDate.month - 1, foundDate.day, (sp[0] || 0) - 2, sp[1] || 0);
+  const dateStr = new Date(Date.UTC(foundDate.year, foundDate.month - 1, foundDate.day)).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric" });
+  body.innerHTML = "";
+  body.append(el("div", { class: "nextlec-title", text: found.title || displaySubject(found.subject) }));
+  const meta = [displaySubject(found.subject), dateStr, fmtTime(found.start) + (found.end ? " – " + fmtTime(found.end) : "")].filter(Boolean).join(" • ");
+  body.append(el("div", { class: "nextlec-meta", text: meta }));
+  if (found.place) body.append(el("div", { class: "nextlec-meta", text: found.place }));
+  if (cd) cd.style.display = "";
+  tickNextCountdown();
+}
+function tickNextCountdown() {
+  if (!nextLectureTarget) return;
+  let diff = Math.max(0, nextLectureTarget - Date.now());
+  const d = Math.floor(diff / 86400000); diff -= d * 86400000;
+  const h = Math.floor(diff / 3600000); diff -= h * 3600000;
+  const m = Math.floor(diff / 60000); diff -= m * 60000;
+  const s = Math.floor(diff / 1000);
+  const set = (id, v) => { const n = $(id); if (n) n.textContent = String(v).padStart(2, "0"); };
+  set("cdDays", d); set("cdHours", h); set("cdMins", m); set("cdSecs", s);
+  if (nextLectureTarget - Date.now() <= 0) renderNextLecture();
+}
+setInterval(tickNextCountdown, 1000);
+
+// ---------- Question of the Day (question text only, no answers) ----------
+let qotdQuestions = [];
+function renderQotd() {
+  const body = $("qotdBody");
+  if (!body) return;
+  if (!qotdQuestions.length) { body.innerHTML = "<p class=\"muted\">No questions yet.</p>"; return; }
+  const doy = khartoumDayOfYear(khartoumParts());
+  const q = qotdQuestions[doy % qotdQuestions.length];
+  body.innerHTML = "";
+  body.append(el("span", { class: "pill", text: displaySubject(q.specialty) + (q.topic ? " • " + q.topic : "") }));
+  body.append(el("div", { class: "qotd-q", text: q.question }));
+  body.append(el("div", { class: "nextlec-meta", text: "فكر فيها — والإجابة في بنك الأسئلة" }));
+  const btn = el("button", { class: "primary", type: "button", text: "Open Question Bank" });
+  btn.style.marginTop = "12px";
+  btn.onclick = () => show("questions");
+  body.append(btn);
+}
 $("cancelLecture").onclick = () => { resetLecForm(); $("schedMsg").textContent = ""; };
 $("clearSchedule").onclick = async () => {
   if (!supa || !session || !isAdmin) { $("schedMsg").textContent = "Administrator access is required."; return; }
@@ -1251,6 +1353,7 @@ async function loadQuestions() {
 
   if (!supa) {
     status.textContent = "Database connection unavailable.";
+    renderQotd();
     return;
   }
 
@@ -1265,6 +1368,7 @@ async function loadQuestions() {
   if (error) {
     console.warn("Question Bank load failed:", error.message);
     status.textContent = "The Question Bank could not be loaded right now. Please try again later — if you are the administrator, check the question table permissions in Supabase. Questions will appear here as lectures are uploaded.";
+    renderQotd();
     return;
   }
 
@@ -1298,6 +1402,9 @@ async function loadQuestions() {
       (q.question || "").toLowerCase().includes(term) ||
       (q.topic || "").toLowerCase().includes(term))
   );
+
+  qotdQuestions = (data || []).slice();
+  renderQotd();
 
   if (!rows.length) {
     status.textContent = "No questions yet. Questions will appear here as lectures are uploaded. Next step: upload a lecture in the Admin page, then use ✨ Generate questions on it in the Lecture Library.";
