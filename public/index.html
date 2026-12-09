@@ -434,6 +434,7 @@ html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.l
   <button class="navbtn" data-page="practical">Practical Guide</button>
   <button class="navbtn" data-page="questions">Question Bank</button>
   <button class="navbtn" data-page="library">Lecture Library</button>
+  <button class="navbtn" data-page="atlas">🦷 3D Atlas</button>
   <button class="navbtn" data-page="admin">Admin</button>
 </nav>
 <main>
@@ -532,6 +533,26 @@ html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.l
   </div>
 
   <div id="questionList"></div>
+</section>
+
+<!-- 3D TOOTH ATLAS -->
+<section id="atlas" class="hidden">
+  <h2>🦷 3D Tooth Atlas</h2>
+  <p class="muted">Interactive 3D dental anatomy — open the atlas in a new tab.</p>
+
+  <div class="card" style="margin-bottom:14px">
+    <h3>🦷 Tooth Atlas — Eruption Timeline</h3>
+    <p class="muted">Drag one age slider and watch baby teeth arrive, fall out and get replaced, from birth to old age. Click any tooth for its name, FDI number and eruption age.</p>
+    <p class="muted small">Source: open-source project learn-teeth-anatomy by ruston-RnY.</p>
+    <div class="row" style="margin-top:12px"><button class="primary" type="button" onclick="window.open('https://learn-teeth-anatomy.vercel.app/en','_blank','noopener')">Open Atlas</button></div>
+  </div>
+
+  <div class="card">
+    <h3>🦷 Odontoform — 3D Dental Anatomy</h3>
+    <p class="muted">Full dentition: 32 permanent and 20 primary teeth, with FDI numbering, enamel/dentin/pulp layers, X-ray mode and crown preparation.</p>
+    <p class="muted small">Source: open-source project odontoform by berkaysalmannn.</p>
+    <div class="row" style="margin-top:12px"><button class="primary" type="button" onclick="window.open('https://berkaysalmannn.github.io/odontoform/','_blank','noopener')">Open Atlas</button></div>
+  </div>
 </section>
 
 <section id="admin" class="hidden"><h2>Admin Dashboard</h2><div id="adminSetup" class="card"><h3>Connect Supabase</h3><p class="muted">Enter your project's URL and Publishable key. These are browser-safe public settings; never enter a Secret key here.</p><div class="formgrid"><div class="full"><label>Project URL</label><input id="projectUrl" placeholder="https://your-project.supabase.co"></div><div class="full"><label>Publishable key</label><input id="publishableKey" placeholder="sb_publishable_…"></div></div><div class="row" style="margin-top:12px"><button class="primary" id="saveConfig">Save connection</button><button id="clearConfig">Clear</button></div><div id="configMessage" class="muted small"></div></div>
