@@ -1447,6 +1447,7 @@ filter.onchange = loadLectures;
 $("lectureSearch").oninput = loadLectures;
 
 const CATEGORIES = [
+  { id: "Periodontics", label: "Periodontics", icon: "🦷" },
   { id: "Anesthesia", label: "Anesthesia", icon: "💉" },
   { id: "Fillings", label: "Fillings", icon: "🦷" },
   { id: "Prosthodontics", label: "Prosthodontics", icon: "👑" },
@@ -1879,6 +1880,10 @@ function normGuideText(s) {
 }
 const GUIDE_SEARCH_SYNONYMS = {
   "Anesthesia": ["anesthesia", "local anesthesia", "nerve block", "injection", "التخدير", "التخدير الموضعي", "تخدير موضعي"],
+  "Periodontics": ["periodontics", "perio", "gum", "gums", "gingivitis", "periodontitis", "scaling", "root planing", "pocket", "probing", "اللثة", "أمراض اللثة"],
+  "Root Canal": ["root canal", "endodontics", "endo", "pulp", "gutta percha", "obturation", "علاج الجذور", "العصب"],
+  "Orthodontics": ["orthodontics", "ortho", "braces", "bracket", "wire", "malocclusion", "تقويم", "تقويم الأسنان"],
+  "Prosthodontics": ["prosthodontics", "crown", "bridge", "denture", "impression", "تركيبات", "طقم", "تاج"],
   "Fillings": ["filling", "fillings", "حشوة", "حشوات"],
   "Prosthodontics": ["prosthodontics", "prosthodontic", "crown", "bridge", "تركيبات"],
   "Orthodontics": ["orthodontics", "orthodontic", "braces", "تقويم"],
