@@ -49,13 +49,16 @@ footer{text-align:center;color:var(--muted);padding:30px}
 .formgrid .full{grid-column:1/-1}
 .notice{padding:12px 14px;border-radius:12px;background:var(--sky);margin:12px 0;line-height:1.5;color:var(--ink)}
 .danger{background:#fff2ef;color:#9d352d}
-.schedule{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
-.day{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-height:110px}
-.day.today{border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,143,216,.15)}
-.dayhead{display:flex;justify-content:space-between;align-items:center;gap:6px;background:linear-gradient(135deg,#dff0fc,#eef8ff);color:var(--primary-dark);font-weight:700;padding:9px 11px;font-size:14px}
+.schedule{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:14px}
+.day{background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;display:flex;flex-direction:column;min-height:110px;box-shadow:0 6px 18px rgba(47,143,216,.10);transition:transform .2s,box-shadow .2s}
+.day:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(47,143,216,.18)}
+.day.today{border:2px solid var(--primary);box-shadow:0 0 0 4px rgba(47,143,216,.18),0 12px 30px rgba(47,143,216,.28);animation:todayPulse 2.4s ease-in-out infinite}
+@keyframes todayPulse{0%,100%{box-shadow:0 0 0 4px rgba(47,143,216,.18),0 12px 30px rgba(47,143,216,.28)}50%{box-shadow:0 0 0 8px rgba(47,143,216,.10),0 12px 34px rgba(47,143,216,.34)}}
+.dayhead{display:flex;justify-content:space-between;align-items:center;gap:6px;background:linear-gradient(135deg,#dff0fc,#eef8ff);color:var(--primary-dark);font-weight:700;padding:12px 14px;font-size:14px;border-radius:24px 24px 0 0}
 .day.today .dayhead{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff}
-.todaytag{font-size:11px;background:rgba(255,255,255,.28);padding:2px 8px;border-radius:20px}
-.lec{margin:8px;padding:9px;border-radius:10px;background:var(--sky);border-left:4px solid var(--primary-2);font-size:13px;line-height:1.4}
+.todaytag{font-size:11px;background:rgba(255,255,255,.30);padding:3px 9px;border-radius:20px;white-space:nowrap}
+.lec{margin:9px;padding:11px 12px;border-radius:20px;background:var(--sky);border:1px solid var(--line);border-left:4px solid var(--primary-2);font-size:13px;line-height:1.4;box-shadow:0 3px 10px rgba(47,143,216,.08);transition:transform .18s,box-shadow .18s}
+.lec:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(47,143,216,.16)}
 .lec .time{font-weight:700;color:var(--primary-dark)}
 .lec .ltitle{font-weight:700;margin:3px 0}
 .lec .lplace{color:var(--muted);margin-top:4px}
@@ -101,8 +104,12 @@ h2{font-size:20px}
 .formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}}
 .dayhead.normal-head{background:#dceeff;color:#174b75;border-radius:10px}
 .dayhead.today-head{background:#174b75;color:#ffffff;border-radius:10px}
-.lec.lecture-active{background:#dcfce7 !important;border:2px solid #22c55e !important;color:#14532d !important}
+.lec.lecture-active{background:#dcfce7 !important;border:2px solid #22c55e !important;color:#14532d !important;box-shadow:0 0 0 4px rgba(34,197,94,.25),0 8px 22px rgba(34,197,94,.35) !important;animation:livePulse 1.8s ease-in-out infinite}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 4px rgba(34,197,94,.25),0 8px 22px rgba(34,197,94,.35)}50%{box-shadow:0 0 0 8px rgba(34,197,94,.14),0 8px 26px rgba(34,197,94,.45)}}
 .lec.lecture-active .time,.lec.lecture-active .ltitle,.lec.lecture-active .lplace{color:#14532d !important}
+.livebadge{display:inline-flex;align-items:center;gap:6px;background:#16a34a;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:6px}
+.livebadge .livedot{width:8px;height:8px;border-radius:50%;background:#fff;animation:dotBlink 1.2s ease-in-out infinite}
+@keyframes dotBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.75)}}
 .day.today .dayhead.today-head{background:#174b75 !important;color:#ffffff !important}
 .home-banner {
   width: 100%;
@@ -329,6 +336,9 @@ html[data-theme="dark"] .pill {
 html[data-theme="dark"] .empty {
   color: #829bb2;
 }
+html[data-theme="dark"] .day.today{border-color:var(--primary-2);box-shadow:0 0 0 4px rgba(84,182,245,.30),0 12px 30px rgba(84,182,245,.22)}
+html[data-theme="dark"] .lec.lecture-active{background:#14532d !important;border-color:#4ade80 !important;color:#dcfce7 !important}
+html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.lecture-active .ltitle,html[data-theme="dark"] .lec.lecture-active .lplace{color:#dcfce7 !important}
 </style></head>
 <body>
 <header><div class="brand">🦷 DENTAL REFERENCE</div><h1>Your Dental Learning Hub</h1><p>Learn • Practice • Explore • Improve</p></header>
@@ -645,10 +655,17 @@ async function loadSchedule() {
   }));
   renderSchedule();
 }
+function khartoumNow() {
+  // Today and the current time in Africa/Khartoum, not the visitor's local time.
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Khartoum", weekday: "long", hour: "numeric", minute: "numeric", hour12: false }).formatToParts(new Date());
+  const get = t => (parts.find(p => p.type === t) || {}).value;
+  let h = Number(get("hour") || 0); if (h === 24) h = 0;
+  return { weekday: get("weekday"), minutes: h * 60 + Number(get("minute") || 0) };
+}
 function renderSchedule() {
   const box = $("scheduleGrid");
   box.innerHTML = "";
-  const today = JS_DAYS[new Date().getDay()];
+  const today = khartoumNow().weekday;
   $("schedForm").classList.toggle("hidden", !isAdmin);
   $("clearSchedule").classList.toggle("hidden", !isAdmin);
   DAYS.forEach(day => {
@@ -657,7 +674,7 @@ function renderSchedule() {
     col.append(el("div", {
       class: "dayhead " + (day === today ? "today-head" : "normal-head")
     }, el("span", { text: day }),
-    day === today ? el("span", { class: "todaytag", text: "Today" }) : null));
+    day === today ? el("span", { class: "todaytag", text: "اليوم • Today" }) : null));
     if (!items.length) col.append(el("div", { class: "empty", text: "No lectures" }));
     items.forEach(x => {
       const time = fmtTime(x.start) + (x.end ? " – " + fmtTime(x.end) : "");
@@ -688,13 +705,13 @@ function renderSchedule() {
         };
         content.push(el("div", { class: "tools" }, edit, del));
       }
-      const now = new Date();
-      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+      const currentMinutes = khartoumNow().minutes;
       const startParts = (x.start || "").slice(0, 5).split(":").map(Number);
       const endParts = (x.end || "").slice(0, 5).split(":").map(Number);
       const startMinutes = (startParts[0] || 0) * 60 + (startParts[1] || 0);
       const endMinutes = (endParts[0] || 0) * 60 + (endParts[1] || 0);
       const isActive = day === today && x.start && x.end && currentMinutes >= startMinutes && currentMinutes < endMinutes;
+      if (isActive) content.unshift(el("span", { class: "livebadge" }, el("span", { class: "livedot" }), "شغالة الآن • Live"));
       col.append(el("div", { class: "lec" + (isActive ? " lecture-active" : "") }, ...content));
     });
     box.append(col);
@@ -743,8 +760,8 @@ async function initSupabase() {
   if (initPromise) return initPromise;
   initPromise = (async () => {
     const c = config();
-    if ($("projectUrl")) $("projectUrl").value = c.url;
-    if ($("publishableKey")) $("publishableKey").value = c.key;
+    if ($("projectUrl")) { $("projectUrl").value = ""; $("projectUrl").placeholder = "Default connection in use"; }
+    if ($("publishableKey")) { $("publishableKey").value = ""; $("publishableKey").placeholder = "Default connection in use"; }
 
     if (c.url && c.key && window.supabase) {
       supa = window.supabase.createClient(c.url, c.key);
@@ -873,7 +890,7 @@ $("addQuestion").addEventListener("click", async () => {
   msg.textContent = "Saving question...";
 
   try {
-    const { error } = await supa.from("questions").insert({
+    const { error } = await supa.from("student_questions").insert({
       specialty,
       topic,
       question,
@@ -979,6 +996,10 @@ async function loadLectures() {
     meta.textContent = (x.file_name || "Lecture file") + " • " + new Date(x.created_at).toLocaleDateString();
     const row = document.createElement("div"); row.className = "row"; row.append(a);
     if (isAdmin && session) {
+      const gen = document.createElement("button");
+      gen.textContent = "✨ Generate questions";
+      gen.onclick = () => generateQuestionsForLecture(x, gen);
+      row.append(gen);
       const del = document.createElement("button");
       del.textContent = "Delete";
       del.onclick = () => deleteLecture(x);
@@ -987,6 +1008,76 @@ async function loadLectures() {
     d.append(tag, title, p, meta, row);
     list.append(d);
   });
+}
+
+// GENERATE QUESTIONS FROM AN UPLOADED LECTURE
+function loadScriptOnce(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) return resolve();
+    const s = document.createElement("script"); s.src = src; s.onload = resolve; s.onerror = () => reject(new Error("Could not load " + src));
+    document.head.appendChild(s);
+  });
+}
+async function extractLectureText(fileUrl, fileName) {
+  const res = await fetch(fileUrl);
+  if (!res.ok) throw new Error("Could not download the lecture file.");
+  const buf = await res.arrayBuffer();
+  const name = (fileName || "").toLowerCase();
+  if (name.endsWith(".pptx")) {
+    await loadScriptOnce("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");
+    const zip = await window.JSZip.loadAsync(buf);
+    const texts = [];
+    const slides = Object.keys(zip.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort();
+    for (const n of slides) {
+      const xml = await zip.files[n].async("string");
+      texts.push(xml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
+    }
+    return texts.join("\n");
+  }
+  if (name.endsWith(".pdf")) {
+    await loadScriptOnce("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js");
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+    const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    const texts = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const tc = await page.getTextContent();
+      texts.push(tc.items.map(it => it.str).join(" "));
+    }
+    return texts.join("\n");
+  }
+  throw new Error("Only PDF and PPTX lectures can be used to generate questions.");
+}
+async function generateQuestionsForLecture(x, btn) {
+  if (!supa || !session || !isAdmin) { alert("Administrator access is required."); return; }
+  const original = btn.textContent;
+  btn.disabled = true; btn.textContent = "Generating…";
+  try {
+    const text = await extractLectureText(x.file_url, x.file_name || x.title || "");
+    if (!text || text.trim().length < 50) throw new Error("Could not read enough text from this lecture file.");
+    const resp = await fetch("https://dental-quiz-ai.moid-pubg00.workers.dev", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lectureText: text.slice(0, 60000), questionCount: 10 })
+    });
+    const payload = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      if (/Gemini API key/i.test(payload.error || "")) throw new Error("AI generation needs a Gemini API key set on the dental-quiz-ai Worker in Cloudflare (Settings → Variables). Once it is added, try again.");
+      throw new Error(payload.error || "The question generator returned an error.");
+    }
+    const qs = Array.isArray(payload.questions) ? payload.questions.filter(q => q && q.question && Array.isArray(q.options) && q.options.length === 4 && Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex < 4) : [];
+    if (!qs.length) throw new Error("The generator returned no usable questions.");
+    const rows = qs.map(q => ({
+      specialty: x.specialty, topic: x.title, question: q.question, options: q.options,
+      correct_answer: ["A", "B", "C", "D"][q.correctIndex], explanation: q.explanation || "", is_published: true
+    }));
+    const { error } = await supa.from("student_questions").insert(rows);
+    if (error) throw new Error("Questions were generated but could not be saved. Check that the administrator account can add questions to the question table.");
+    btn.textContent = `✓ ${rows.length} questions added`;
+    if ($("questionList")) await loadQuestions();
+  } catch (e) {
+    btn.textContent = original;
+    alert(e.message || "Could not generate questions.");
+  } finally { btn.disabled = false; }
 }
 
 // QUESTION BANK
@@ -1010,7 +1101,8 @@ async function loadQuestions() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    status.textContent = "Could not load questions: " + error.message;
+    console.warn("Question Bank load failed:", error.message);
+    status.textContent = "The Question Bank could not be loaded right now. Please try again later — if you are the administrator, check the question table permissions in Supabase. Only 1 lecture has been uploaded so far (General Epidemiology, Dental Public Health, Dr Mohamed Alawad, Semester 9 Lecture 1), and questions will appear here as more lectures are uploaded.";
     return;
   }
 
@@ -1043,7 +1135,7 @@ async function loadQuestions() {
   );
 
   if (!rows.length) {
-    status.textContent = "No questions found.";
+    status.textContent = "No questions yet — only 1 lecture has been uploaded so far (General Epidemiology, Dental Public Health, Dr Mohamed Alawad, Semester 9 Lecture 1). Questions will appear here as more lectures are uploaded.";
     return;
   }
 
@@ -1145,7 +1237,18 @@ checkButton.onclick = async () => {
     }
 
   } catch (error) {
-    feedback.textContent = "Checking failed: " + error.message;
+    if (q.correct_answer) {
+      const ok = selected.value === q.correct_answer;
+      card.querySelectorAll("label[data-answer]").forEach(label => {
+        const answer = label.dataset.answer;
+        if (answer === q.correct_answer) { label.style.background = "#dcfce7"; label.style.border = "2px solid #16a34a"; label.style.color = "#166534"; }
+        else if (answer === selected.value) { label.style.background = "#fee2e2"; label.style.border = "2px solid #dc2626"; label.style.color = "#991b1b"; }
+      });
+      feedback.textContent = ok ? "✓ Correct answer!" : `✗ Incorrect. Correct answer: ${q.correct_answer}`;
+      if (q.explanation) feedback.textContent += " Explanation: " + q.explanation;
+    } else {
+      feedback.textContent = "Answer checking is unavailable right now. Please try again later.";
+    }
   } finally {
     checkButton.disabled = false;
   }
@@ -1677,6 +1780,8 @@ window.addEventListener("unhandledrejection", event => {
   console.error("Dental Reference async error:", event.reason);
 });
 
+setInterval(() => { if ($("scheduleGrid")) renderSchedule(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && $("scheduleGrid")) renderSchedule(); });
 renderSchedule();
 renderSubjects("");
 renderChips();
