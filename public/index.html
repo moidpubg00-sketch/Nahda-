@@ -64,7 +64,31 @@ footer{text-align:center;color:var(--muted);padding:30px}
 .lec .lplace{color:var(--muted);margin-top:4px}
 .lec .tools{display:flex;gap:6px;margin-top:7px}
 .lec .tools button{padding:4px 9px;font-size:12px;border-radius:8px;background:#fff}
-.empty{color:#9bb2c4;font-size:13px;padding:14px 11px}
+.empty{color:var(--primary-dark);font-size:17px;font-weight:700;text-align:center;padding:22px 11px 4px}
+.offnote{color:var(--muted);font-size:12px;text-align:center;padding:0 11px 14px}
+.home-banner-text{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;border-radius:18px;padding:18px 20px;margin:0 0 16px;box-shadow:var(--shadow)}
+.home-banner-text .hb-icon{font-size:34px;flex:none}
+.home-banner-text strong{display:block;font-size:19px}
+.home-banner-text span{font-size:13px;opacity:.92;line-height:1.5}
+.steps-list{line-height:1.75;background:var(--sky);border-left:4px solid var(--primary-2);padding:14px 14px 14px 36px;border-radius:10px;margin:12px 0}
+.steps-list li{margin:8px 0}
+.schedule-mobile{display:none}
+@media(max-width:720px){
+.schedule{display:none}
+.schedule-mobile{display:block;margin-top:14px}
+.day-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.day-chips::-webkit-scrollbar{display:none}
+.day-chip{flex:1 0 46px;min-width:46px;padding:10px 4px;border-radius:14px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:12px;text-align:center;color:var(--ink);cursor:pointer}
+.day-chip .dot{display:block;width:6px;height:6px;border-radius:50%;background:var(--primary);margin:5px auto 0}
+.day-chip.today{border:2px solid var(--primary)}
+.day-chip.selected{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;border-color:transparent}
+.day-chip.selected .dot{background:#fff}
+.day-panel{background:#fff;border:1px solid var(--line);border-radius:20px;min-height:170px;box-shadow:0 6px 18px rgba(47,143,216,.10);overflow:hidden}
+.day-panel.today{border:2px solid var(--primary);box-shadow:0 0 0 4px rgba(47,143,216,.18),0 12px 30px rgba(47,143,216,.28)}
+.day-panel .lec{margin:10px}
+.no-lecture{font-size:26px;font-weight:700;text-align:center;color:var(--primary-dark);padding:44px 12px 6px}
+.no-lecture-sub{text-align:center;color:var(--muted);font-size:13px;padding:0 12px 30px}
+}
 .addbox{margin-top:14px;border:1px dashed #b7d9f1;border-radius:14px;padding:12px 14px;background:#f9fcff}
 .addbox summary{cursor:pointer;font-weight:700;color:var(--primary-dark)}
 .addbox .formgrid{margin:14px 0}
@@ -315,9 +339,25 @@ html[data-theme="dark"] .addbox {
 }
 
 html[data-theme="dark"] .steps,
+html[data-theme="dark"] .steps-list,
 html[data-theme="dark"] .notice {
   background: #1c3045;
   color: var(--ink);
+}
+
+html[data-theme="dark"] .home-banner-text {
+  background: linear-gradient(135deg, #1b6aa8, #2f8fd8);
+}
+
+html[data-theme="dark"] .day-chip,
+html[data-theme="dark"] .day-panel {
+  background: #192a3d;
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .day-chip.selected {
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  color: #fff;
 }
 
 html[data-theme="dark"] .setup pre {
@@ -364,6 +404,7 @@ html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.l
 </nav>
 <main>
 <section id="home">
+  <div id="homeBannerText" class="home-banner-text"><div class="hb-icon">🦷</div><div><strong>Dental Reference</strong><span>Your Dental Learning Hub — lectures, practical guides and questions, all in one place.</span></div></div>
   <div id="homeBanner" class="home-banner hidden">
     <img id="homeBannerImage" alt="Dental Reference banner">
   </div>
@@ -372,6 +413,7 @@ html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.l
       <div><h2 style="margin-bottom:4px">📅 My Lecture Schedule</h2><p class="muted" style="margin:0">Shared weekly timetable. Everyone can view it; only the administrator can edit it.</p></div>
       <button id="clearSchedule" type="button">Clear all</button>
     </div>
+    <div id="scheduleMobile" class="schedule-mobile"></div>
     <div id="scheduleGrid" class="schedule"></div>
     <details id="schedForm" class="addbox">
       <summary>➕ Add a lecture to the schedule</summary>
@@ -421,7 +463,7 @@ html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.l
   <div id="guideList" class="guides"></div>
 </section>
 
-<section id="library" class="hidden"><h2>Lecture Library</h2><p class="muted">Select a specialty. Available lectures will appear below.</p><div class="row" style="margin-bottom:14px"><select id="filterSubject" style="max-width:330px"><option value="">All specialties</option></select><input id="lectureSearch" placeholder="Search lecture title…" style="max-width:330px"></div><div id="lectureStatus" class="notice">Loading library…</div><div class="grid" id="lectureList"></div></section>
+<section id="library" class="hidden"><h2>Lecture Library</h2><div class="row" style="margin-bottom:4px"><button type="button" data-go="subjects">← Subjects</button></div><p class="muted">Select a specialty. Available lectures will appear below.</p><div class="row" style="margin-bottom:14px"><select id="filterSubject" style="max-width:330px"><option value="">All specialties</option></select><input id="lectureSearch" placeholder="Search lecture title…" style="max-width:330px"></div><div id="lectureStatus" class="notice">Loading library…</div><div class="grid" id="lectureList"></div></section>
 
 <!-- QUESTION BANK -->
 <section id="questions" class="hidden">
@@ -578,15 +620,37 @@ const subjectGroups = [
   { title: "Surgery & Anesthesia", icon: "💉", items: [["Oral & Maxillofacial Surgery", "🏥"], ["OMFs", "🦴"], ["Anesthesia", "💉"]] },
   { title: "Public Health", icon: "🌍", items: [["Dental Public Health (DPH)", "🌍"]] }
 ];
+// Display-only subject unification: the same subject was shown under two
+// names ("Oral & Maxillofacial Surgery" vs "OMFs", "Endo" vs
+// "Endodontics (Endo)"). The stored data value is never changed — only the
+// label shown to the user is unified, and filters match by display name.
+const SUBJECT_DISPLAY = {
+  "OMFs": "Oral & Maxillofacial Surgery",
+  "OMFS": "Oral & Maxillofacial Surgery",
+  "Oral Surgery": "Oral & Maxillofacial Surgery",
+  "Endo": "Endodontics (Endo)",
+  "Cons": "Endodontics (Endo)",
+  "Perio": "Periodontics (Perio)",
+  "Pedo": "Pediatric Dentistry (Pedo)",
+  "DPH": "Dental Public Health (DPH)"
+};
+function displaySubject(s) { return SUBJECT_DISPLAY[(s || "").trim()] || (s || ""); }
 const subjects = subjectGroups.flatMap(g => g.items.map(i => i[0]));
 const filter = $("filterSubject"), lectureSubject = $("lectureSubject"), schedSubject = $("schedSubject");
-
+// One option per display name (duplicates like OMFs / Oral & Maxillofacial
+// Surgery collapse into a single option; the value stays the stored value).
+const seenSubjectLabels = new Set();
 subjects.forEach(s => {
+  const label = displaySubject(s);
+  if (seenSubjectLabels.has(label)) return;
+  seenSubjectLabels.add(label);
   [filter, lectureSubject, schedSubject, $("newQuestionSubject")].forEach(sel => {
     const o = document.createElement("option");
-    o.value = s; o.textContent = s; sel.appendChild(o);
+    o.value = s; o.textContent = label; sel.appendChild(o);
   });
 });
+// Lecture counts per subject (display name), filled in by loadLectures().
+let lectureCounts = {}, lectureCountsLoaded = false;
 
 function renderSubjects(term) {
   const box = $("subjectGroups");
@@ -594,14 +658,23 @@ function renderSubjects(term) {
   const t = (term || "").trim().toLowerCase();
   let found = 0;
   subjectGroups.forEach(g => {
-    const items = g.items.filter(([n]) => !t || n.toLowerCase().includes(t));
+    const seen = new Set();
+    const items = g.items.filter(([n]) => {
+      const label = displaySubject(n);
+      if (seen.has(label)) return false;
+      seen.add(label);
+      return !t || label.toLowerCase().includes(t) || n.toLowerCase().includes(t);
+    });
     if (!items.length) return;
     found += items.length;
     const tiles = el("div", { class: "tiles" });
     items.forEach(([n, ic]) => {
+      const label = displaySubject(n);
+      const count = lectureCountsLoaded ? (lectureCounts[label] || 0) : null;
+      const sub = count === null ? "View lectures →" : (count === 0 ? "No lectures yet" : (count === 1 ? "1 lecture • View →" : count + " lectures • View →"));
       tiles.append(el("button", { class: "tile", type: "button", "data-specialty": n },
         el("span", { class: "ti", text: ic }),
-        el("span", { class: "tn" }, n, el("span", { class: "ts", text: "View lectures →" }))));
+        el("span", { class: "tn" }, label, el("span", { class: "ts", text: sub }))));
     });
     box.append(el("div", { class: "sgroup" }, el("h3", {}, el("span", { text: g.icon }), g.title), tiles));
   });
@@ -649,13 +722,16 @@ function resetLecForm() {
   $("saveLecture").textContent = "Add to schedule";
   $("cancelLecture").classList.add("hidden");
 }
+let scheduleLoaded = false, selectedScheduleDay = null;
 async function loadSchedule() {
   if (!supa) {
     schedule = [];
+    scheduleLoaded = true;
     renderSchedule();
     return;
   }
   const { data, error } = await supa.from("lecture_schedule").select("*");
+  scheduleLoaded = true;
   if (error) {
     schedule = [];
     $("schedMsg").textContent = "Could not load shared schedule: " + error.message;
@@ -675,62 +751,111 @@ function khartoumNow() {
   let h = Number(get("hour") || 0); if (h === 24) h = 0;
   return { weekday: get("weekday"), minutes: h * 60 + Number(get("minute") || 0) };
 }
+function scheduleLectureEl(x, day) {
+  const time = fmtTime(x.start) + (x.end ? " – " + fmtTime(x.end) : "");
+  const content = [
+    el("div", { class: "time", text: time }),
+    el("div", { class: "ltitle", text: x.title }),
+    x.subject ? el("span", { class: "pill", text: displaySubject(x.subject) }) : null,
+    x.place ? el("div", { class: "lplace", text: x.place }) : null
+  ];
+  if (isAdmin) {
+    const edit = el("button", { type: "button", "aria-label": "Edit lecture", text: "✏️" });
+    edit.onclick = () => {
+      editingLecId = x.id;
+      $("schedDay").value = x.day; $("schedStart").value = x.start || ""; $("schedEnd").value = x.end || "";
+      $("schedSubject").value = x.subject || ""; $("schedTitle").value = x.title || ""; $("schedPlace").value = x.place || "";
+      $("saveLecture").textContent = "Update lecture";
+      $("cancelLecture").classList.remove("hidden");
+      $("schedForm").open = true;
+      $("schedForm").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    const del = el("button", { type: "button", "aria-label": "Delete lecture", text: "🗑️" });
+    del.onclick = async () => {
+      if (!supa || !session || !isAdmin) { $("schedMsg").textContent = "Administrator access is required."; return; }
+      if (!confirm("Delete this lecture from the shared schedule?")) return;
+      const { error } = await supa.from("lecture_schedule").delete().eq("id", x.id);
+      if (error) { $("schedMsg").textContent = error.message; return; }
+      await loadSchedule();
+    };
+    content.push(el("div", { class: "tools" }, edit, del));
+  }
+  const currentMinutes = khartoumNow().minutes;
+  const startParts = (x.start || "").slice(0, 5).split(":").map(Number);
+  const endParts = (x.end || "").slice(0, 5).split(":").map(Number);
+  const startMinutes = (startParts[0] || 0) * 60 + (startParts[1] || 0);
+  const endMinutes = (endParts[0] || 0) * 60 + (endParts[1] || 0);
+  const isActive = day === khartoumNow().weekday && x.start && x.end && currentMinutes >= startMinutes && currentMinutes < endMinutes;
+  if (isActive) content.unshift(el("span", { class: "livebadge" }, el("span", { class: "livedot" }), "شغالة الآن • Live"));
+  return el("div", { class: "lec" + (isActive ? " lecture-active" : "") }, ...content);
+}
+function scheduleDayHead(day, today) {
+  return el("div", {
+    class: "dayhead " + (day === today ? "today-head" : "normal-head")
+  }, el("span", { text: day }),
+  day === today ? el("span", { class: "todaytag", text: "اليوم • Today" }) : null);
+}
 function renderSchedule() {
-  const box = $("scheduleGrid");
+  const box = $("scheduleGrid"), mobile = $("scheduleMobile");
+  if (!box) return;
   box.innerHTML = "";
+  if (mobile) mobile.innerHTML = "";
   const today = khartoumNow().weekday;
   $("schedForm").classList.toggle("hidden", !isAdmin);
   $("clearSchedule").classList.toggle("hidden", !isAdmin);
-  DAYS.forEach(day => {
-    const items = schedule.filter(x => x.day === day).sort((a, b) => (a.start || "").localeCompare(b.start || ""));
-    const col = el("div", { class: "day" + (day === today ? " today" : "") });
-    col.append(el("div", {
-      class: "dayhead " + (day === today ? "today-head" : "normal-head")
-    }, el("span", { text: day }),
-    day === today ? el("span", { class: "todaytag", text: "اليوم • Today" }) : null));
-    if (!items.length) col.append(el("div", { class: "empty", text: "No lectures" }));
-    items.forEach(x => {
-      const time = fmtTime(x.start) + (x.end ? " – " + fmtTime(x.end) : "");
-      const content = [
-        el("div", { class: "time", text: time }),
-        el("div", { class: "ltitle", text: x.title }),
-        x.subject ? el("span", { class: "pill", text: x.subject }) : null,
-        x.place ? el("div", { class: "lplace", text: x.place }) : null
-      ];
-      if (isAdmin) {
-        const edit = el("button", { type: "button", "aria-label": "Edit lecture", text: "✏️" });
-        edit.onclick = () => {
-          editingLecId = x.id;
-          $("schedDay").value = x.day; $("schedStart").value = x.start || ""; $("schedEnd").value = x.end || "";
-          $("schedSubject").value = x.subject || ""; $("schedTitle").value = x.title || ""; $("schedPlace").value = x.place || "";
-          $("saveLecture").textContent = "Update lecture";
-          $("cancelLecture").classList.remove("hidden");
-          $("schedForm").open = true;
-          $("schedForm").scrollIntoView({ behavior: "smooth", block: "center" });
-        };
-        const del = el("button", { type: "button", "aria-label": "Delete lecture", text: "🗑️" });
-        del.onclick = async () => {
-          if (!supa || !session || !isAdmin) { $("schedMsg").textContent = "Administrator access is required."; return; }
-          if (!confirm("Delete this lecture from the shared schedule?")) return;
-          const { error } = await supa.from("lecture_schedule").delete().eq("id", x.id);
-          if (error) { $("schedMsg").textContent = error.message; return; }
-          await loadSchedule();
-        };
-        content.push(el("div", { class: "tools" }, edit, del));
-      }
-      const currentMinutes = khartoumNow().minutes;
-      const startParts = (x.start || "").slice(0, 5).split(":").map(Number);
-      const endParts = (x.end || "").slice(0, 5).split(":").map(Number);
-      const startMinutes = (startParts[0] || 0) * 60 + (startParts[1] || 0);
-      const endMinutes = (endParts[0] || 0) * 60 + (endParts[1] || 0);
-      const isActive = day === today && x.start && x.end && currentMinutes >= startMinutes && currentMinutes < endMinutes;
-      if (isActive) content.unshift(el("span", { class: "livebadge" }, el("span", { class: "livedot" }), "شغالة الآن • Live"));
-      col.append(el("div", { class: "lec" + (isActive ? " lecture-active" : "") }, ...content));
+  const sorted = day => schedule.filter(x => x.day === day).sort((a, b) => (a.start || "").localeCompare(b.start || ""));
+  // Loading state: never show "No lecture" before the first load finishes.
+  if (!scheduleLoaded) {
+    DAYS.forEach(day => {
+      const col = el("div", { class: "day" + (day === today ? " today" : "") });
+      col.append(scheduleDayHead(day, today));
+      col.append(el("div", { class: "empty", text: "Loading…" }));
+      box.append(col);
     });
+    if (mobile) {
+      const panel = el("div", { class: "day-panel" });
+      panel.append(el("div", { class: "no-lecture", text: "Loading…" }));
+      mobile.append(panel);
+    }
+    return;
+  }
+  // Desktop: compact bubble grid, one card per day.
+  DAYS.forEach(day => {
+    const items = sorted(day);
+    const col = el("div", { class: "day" + (day === today ? " today" : "") });
+    col.append(scheduleDayHead(day, today));
+    if (!items.length) {
+      col.append(el("div", { class: "empty", text: "No lecture" }));
+      col.append(el("div", { class: "offnote", text: "Off • Gap" }));
+    }
+    items.forEach(x => col.append(scheduleLectureEl(x, day)));
     box.append(col);
   });
+  // Mobile: one compact box — day chips on top, only the selected day's
+  // lectures in detail below. Selection survives the 60-second re-render.
+  if (mobile) {
+    if (!selectedScheduleDay) selectedScheduleDay = today;
+    const chips = el("div", { class: "day-chips" });
+    DAYS.forEach(day => {
+      const has = schedule.some(x => x.day === day);
+      const chip = el("button", { type: "button", class: "day-chip" + (day === today ? " today" : "") + (day === selectedScheduleDay ? " selected" : "") },
+        el("span", { text: day.slice(0, 3) }), has ? el("span", { class: "dot" }) : null);
+      chip.onclick = () => { selectedScheduleDay = day; renderSchedule(); };
+      chips.append(chip);
+    });
+    mobile.append(chips);
+    const day = selectedScheduleDay;
+    const items = sorted(day);
+    const panel = el("div", { class: "day-panel" + (day === today ? " today" : "") });
+    panel.append(scheduleDayHead(day, today));
+    if (!items.length) {
+      panel.append(el("div", { class: "no-lecture", text: "No lecture" }));
+      panel.append(el("div", { class: "no-lecture-sub", text: "Off • Gap" }));
+    }
+    items.forEach(x => panel.append(scheduleLectureEl(x, day)));
+    mobile.append(panel);
+  }
 }
-
 $("saveLecture").onclick = async () => {
   if (!supa || !session || !isAdmin) { $("schedMsg").textContent = "Administrator access is required."; return; }
   const day = $("schedDay").value, start = $("schedStart").value, end = $("schedEnd").value;
@@ -987,16 +1112,21 @@ async function loadLectures() {
   }
 
   setStatus("Loading lectures…");
+  list.innerHTML = "";
   const { data, error } = await supa.from("lectures").select("*").order("created_at", { ascending: false });
   if (error) { setStatus("Could not load lectures: " + error.message, true); list.innerHTML = ""; return; }
 
   const chosen = filter.value;
   const term = $("lectureSearch").value.toLowerCase();
-  const rows = (data || []).filter(x => (!chosen || x.specialty === chosen) && (!term || (x.title || "").toLowerCase().includes(term)));
+  const rows = (data || []).filter(x => (!chosen || displaySubject(x.specialty) === displaySubject(chosen)) && (!term || (x.title || "").toLowerCase().includes(term)));
 
   list.innerHTML = "";
-  if (!rows.length) { setStatus("No lectures found for this selection."); return; }
+  if (!rows.length) { setStatus("No lectures found for this selection. " + (isAdmin ? "Upload one from the Admin page." : "More lectures will appear here as the semester goes on.")); return; }
   setStatus(`${rows.length} lecture(s) available.`);
+  lectureCounts = {};
+  (data || []).forEach(x => { const k = displaySubject(x.specialty); lectureCounts[k] = (lectureCounts[k] || 0) + 1; });
+  lectureCountsLoaded = true;
+  renderSubjects($("subjectSearch").value);
 
   rows.forEach(x => {
     const d = document.createElement("div"); d.className = "card";
@@ -1004,7 +1134,7 @@ async function loadLectures() {
     a.style.cssText = "color:#1b6aa8;font-weight:bold;text-decoration:none";
     const title = document.createElement("h3"); title.textContent = x.title;
     const p = document.createElement("p"); p.textContent = x.description || "No description";
-    const tag = document.createElement("span"); tag.className = "pill"; tag.textContent = x.specialty;
+    const tag = document.createElement("span"); tag.className = "pill"; tag.textContent = displaySubject(x.specialty);
     const meta = document.createElement("p"); meta.className = "small muted";
     meta.textContent = (x.file_name || "Lecture file") + " • " + new Date(x.created_at).toLocaleDateString();
     const row = document.createElement("div"); row.className = "row"; row.append(a);
@@ -1122,16 +1252,19 @@ async function loadQuestions() {
   const subjectSelect = $("questionSubject");
   const oldSubject = subjectSelect.value;
 
-  const specialties = [...new Set(
-    (data || []).map(q => q.specialty).filter(Boolean)
-  )].sort();
+  const specialties = [];
+  (data || []).forEach(q => {
+    if (!q.specialty) return;
+    if (!specialties.some(s => displaySubject(s) === displaySubject(q.specialty))) specialties.push(q.specialty);
+  });
+  specialties.sort((a, b) => displaySubject(a).localeCompare(displaySubject(b)));
 
   subjectSelect.innerHTML = '<option value="">All specialties</option>';
 
   specialties.forEach(subject => {
     const option = document.createElement("option");
     option.value = subject;
-    option.textContent = subject;
+    option.textContent = displaySubject(subject);
     subjectSelect.append(option);
   });
 
@@ -1141,14 +1274,14 @@ async function loadQuestions() {
   const term = $("questionSearch").value.toLowerCase().trim();
 
   const rows = (data || []).filter(q =>
-    (!chosen || q.specialty === chosen) &&
+    (!chosen || displaySubject(q.specialty) === displaySubject(chosen)) &&
     (!term ||
       (q.question || "").toLowerCase().includes(term) ||
       (q.topic || "").toLowerCase().includes(term))
   );
 
   if (!rows.length) {
-    status.textContent = "No questions yet — only 1 lecture has been uploaded so far (General Epidemiology, Dental Public Health, Dr Mohamed Alawad, Semester 9 Lecture 1). Questions will appear here as more lectures are uploaded.";
+    status.textContent = "No questions yet — only 1 lecture has been uploaded so far (General Epidemiology, Dental Public Health, Dr Mohamed Alawad, Semester 9 Lecture 1). Questions will appear here as more lectures are uploaded. Next step: upload a lecture in the Admin page, then use ✨ Generate questions on it in the Lecture Library.";
     return;
   }
 
@@ -1164,7 +1297,7 @@ async function loadQuestions() {
 
     const tag = document.createElement("span");
     tag.className = "pill";
-    tag.textContent = q.specialty;
+    tag.textContent = displaySubject(q.specialty);
 
     const optionsBox = document.createElement("div");
     optionsBox.style.marginTop = "14px";
@@ -1422,7 +1555,12 @@ async function loadBanner() {
   const image = $("homeBannerImage");
   const box = $("homeBanner");
 
-  if (data?.setting_value) {
+  // The stored banner is a personal football-celebration photo, not a
+  // dental banner, so it is never shown. The built-in dental text banner
+  // (see #homeBannerText) is always shown instead. A future banner uploaded
+  // by the administrator will be shown; only this one file is suppressed.
+  const suppressedBanner = "home-banner-1796787568173.jpg";
+  if (data?.setting_value && !String(data.setting_value).includes(suppressedBanner)) {
     image.src = data.setting_value;
     box.classList.remove("hidden");
   } else {
@@ -1600,18 +1738,42 @@ function guideNavBar(crumbText, onBack, backLabel) {
   nav.append(el("div", { class: "crumb" }, back, el("span", { text: "  " + crumbText })));
 }
 
-function guideTitleCard(g, showPreview) {
+function guideTitleCard(g) {
   const cat = guideCat(g.category);
-  const firstLine = (g.steps || "").split("\n").map(s => s.trim()).filter(Boolean)[0] || "";
-  const preview = firstLine.length > 140 ? firstLine.slice(0, 140) + "…" : firstLine;
+  // Title-only card: never show steps text/preview here. Steps and photos
+  // appear only in the Level 3 detail view.
   const card = el("div", { class: "card guide guide-item", role: "button", tabindex: "0" },
     el("span", { class: "pill", text: cat.icon + " " + cat.label }),
     el("h3", { text: g.title }),
-    (showPreview === false) ? null : (preview ? el("p", { class: "preview", text: preview + " — tap to view steps & photos." }) : el("p", { class: "preview", text: "Tap to view steps & photos." })));
+    el("p", { class: "preview", text: "Tap to view steps & photos." }));
   const open = () => { if (guideSearch.trim()) { guideSearch = ""; const s = $("guideSearch"); if (s) s.value = ""; } selectedGuide = g; renderGuides(); };
   card.onclick = open;
   card.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
   return card;
+}
+
+// Steps as a numbered list: split on newlines / "Step N:" markers, or into
+// sentences when one long paragraph holds several steps. The text itself is
+// never rewritten or invented — only split and numbered.
+function renderStepsElement(text) {
+  const raw = (text || "").trim();
+  if (!raw) return null;
+  let parts = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  parts = parts.map(p => p.replace(/^(step\s*\d+\s*[:.\-–—]\s*|\d+\s*[.)]\s*|[-•]\s*)/i, "").trim()).filter(Boolean);
+  if (parts.length === 1) {
+    const sents = parts[0].split(/(?<=[.!؟])\s+(?=[A-Z0-9\u0600-\u06FF])/).map(s => s.trim()).filter(Boolean);
+    if (sents.length > 1) parts = sents;
+  }
+  const notes = [], steps = [];
+  parts.forEach(p => {
+    if (/^(tips?|warnings?|note|caution|ملاحظة|تنبيه|نصائح)/i.test(p)) notes.push(p);
+    else steps.push(p);
+  });
+  if (steps.length < 2) return el("div", { class: "steps", text: raw });
+  const wrap = el("div", {},
+    el("ol", { class: "steps-list" }, steps.map(s => el("li", { text: s }))),
+    notes.length ? el("p", { class: "muted", text: notes.join(" ") }) : null);
+  return wrap;
 }
 
 function renderGuideDetail(g) {
@@ -1634,7 +1796,8 @@ function renderGuideDetail(g) {
     });
     card.append(gal);
   }
-  if (g.steps) card.append(el("div", { class: "steps", text: g.steps }));
+  const stepsEl = renderStepsElement(g.steps);
+  if (stepsEl) card.append(stepsEl);
   if (isAdmin) {
     const edit = el("button", { type: "button", text: "✏️ Edit" });
     edit.onclick = () => startEditGuide(g);
@@ -1690,16 +1853,67 @@ async function loadGuides() {
   renderGuides();
 }
 
+// Search helpers: normalise British/American spelling (anaesthesia ->
+// anesthesia) and common Arabic letter forms, so "local anaesthesia",
+// "anaesthesia", "anesthesia" and "التخدير الموضعي" all match the same
+// Anesthesia guides. Category keywords are matched separately from titles,
+// so a title query returns only the guide(s) it actually names.
+function normGuideText(s) {
+  return (s || "").toLowerCase()
+    .replace(/anaesthesia/g, "anesthesia")
+    .replace(/anaesthetic/g, "anesthetic")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/[ً-ٰٟ]/g, "")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ").trim();
+}
+const GUIDE_SEARCH_SYNONYMS = {
+  "Anesthesia": ["anesthesia", "local anesthesia", "nerve block", "injection", "التخدير", "التخدير الموضعي", "تخدير موضعي"],
+  "Fillings": ["filling", "fillings", "حشوة", "حشوات"],
+  "Prosthodontics": ["prosthodontics", "prosthodontic", "crown", "bridge", "تركيبات"],
+  "Orthodontics": ["orthodontics", "orthodontic", "braces", "تقويم"],
+  "Root Canal": ["root canal", "endodontics", "endodontic", "endo", "علاج الجذور"],
+  "Other": ["other"]
+};
+function searchGuides(query) {
+  const q = normGuideText(query);
+  if (!q) return [];
+  const qTokens = q.split(" ").filter(Boolean);
+  const titleHay = g => normGuideText(g.title || "");
+  const stepsHay = g => normGuideText(g.steps || "");
+  const catHay = g => normGuideText(guideCat(g.category).label) + " " + (GUIDE_SEARCH_SYNONYMS[g.category] || []).map(normGuideText).join(" ");
+  // 1. Title match wins: return ONLY guides whose title names the query.
+  // (e.g. "Infiltration" must not also return a guide that merely
+  // mentions infiltration in its steps.)
+  let rows = guides.filter(g => { const t = titleHay(g); return t.includes(q) || qTokens.every(tok => t.includes(tok)); });
+  if (rows.length) return rows;
+  // 2. Category match: the query names a category / one of its synonyms
+  // (e.g. "anaesthesia", "local anaesthesia", "التخدير الموضعي").
+  rows = guides.filter(g => {
+    const keywords = [normGuideText(guideCat(g.category).label)].concat((GUIDE_SEARCH_SYNONYMS[g.category] || []).map(normGuideText));
+    return keywords.some(k => k === q || k.includes(q) || q.includes(k)) || qTokens.every(tok => catHay(g).includes(tok));
+  });
+  if (rows.length) return rows;
+  // 3. Steps match: the query appears in a guide's steps.
+  rows = guides.filter(g => { const s = stepsHay(g); return s.includes(q) || qTokens.every(tok => s.includes(tok)); });
+  if (rows.length) return rows;
+  // 4. Token fallback: every query word appears somewhere in the guide
+  // (title, steps or category).
+  return guides.filter(g => { const all = titleHay(g) + " " + stepsHay(g) + " " + catHay(g); return qTokens.every(tok => all.includes(tok)); });
+}
+
 function renderGuides() {
   const status = $("guideStatus"), list = $("guideList"), nav = $("guideNav");
   if (!list) return;
   list.innerHTML = "";
   if (nav) nav.innerHTML = "";
   if (!supa || status.classList.contains("setup")) return;
-  const q = guideSearch.trim().toLowerCase();
-  // Search: matching guide titles only (titles + steps), no photos/steps upfront.
+  const q = guideSearch.trim();
+  // Search: title-only result cards, no photos/steps upfront.
   if (q) {
-    const rows = guides.filter(g => ((g.title || "") + " " + (g.steps || "")).toLowerCase().includes(q));
+    const rows = searchGuides(q);
     guideNavBar("Search results for “" + guideSearch.trim() + "”",
       () => { guideSearch = ""; const s = $("guideSearch"); if (s) s.value = ""; guideFilter = ""; selectedGuide = null; renderGuides(); },
       "← Clear search");
@@ -1709,7 +1923,7 @@ function renderGuides() {
       return;
     }
     status.className = "notice"; status.textContent = `${rows.length} guide(s) found. Tap a title to open it.`;
-    rows.forEach(g => list.append(guideTitleCard(g, false)));
+    rows.forEach(g => list.append(guideTitleCard(g)));
     return;
   }
   // Level 3: one guide's detail (steps + photos).
@@ -1744,7 +1958,7 @@ function renderGuides() {
       el("div", { class: "icon", text: c.icon }),
       el("h3", { text: c.label }),
       el("p", { class: "muted", text: n === 1 ? "1 guide" : n + " guides" }),
-      el("span", { class: "pill", text: n ? "Open →" : "Empty" }));
+      el("span", { class: "pill", text: n ? "Open →" : "No guides yet" }));
     const open = () => { guideFilter = c.id; selectedGuide = null; renderGuides(); };
     card.onclick = open;
     card.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
