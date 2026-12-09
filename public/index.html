@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#2f8fd8">
+<meta name="google-site-verification" content="qML0Eeux7l95kqn0q61QnVqHP6w8braeGyIvJwdnlhs" />
 <title>Dental Reference | Learning Hub</title>
 <style>
 :root{--primary:#2f8fd8;--primary-2:#62b9f2;--primary-dark:#1b6aa8;--sky:#eaf5fd;--sky-2:#d6ebfa;--bg:#f4faff;--ink:#17324b;--muted:#60798f;--line:#dcebf7;--border:#dcebf7;--shadow:0 8px 24px rgba(47,143,216,.12)}
@@ -54,9 +55,10 @@ footer{text-align:center;color:var(--muted);padding:30px}
 .day:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(47,143,216,.18)}
 .day.today{border:2px solid var(--primary);box-shadow:0 0 0 4px rgba(47,143,216,.18),0 12px 30px rgba(47,143,216,.28);animation:todayPulse 2.4s ease-in-out infinite}
 @keyframes todayPulse{0%,100%{box-shadow:0 0 0 4px rgba(47,143,216,.18),0 12px 30px rgba(47,143,216,.28)}50%{box-shadow:0 0 0 8px rgba(47,143,216,.10),0 12px 34px rgba(47,143,216,.34)}}
-.dayhead{display:flex;justify-content:space-between;align-items:center;gap:6px;background:linear-gradient(135deg,#dff0fc,#eef8ff);color:var(--primary-dark);font-weight:700;padding:12px 14px;font-size:14px;border-radius:24px 24px 0 0}
+.dayhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;row-gap:4px;gap:6px;background:linear-gradient(135deg,#dff0fc,#eef8ff);color:var(--primary-dark);font-weight:700;padding:12px 14px;font-size:14px;border-radius:24px 24px 0 0}
 .day.today .dayhead{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff}
-.todaytag{font-size:11px;background:rgba(255,255,255,.30);padding:3px 9px;border-radius:20px;white-space:nowrap}
+.todaytag{font-size:11px;background:rgba(255,255,255,.30);padding:3px 9px;border-radius:20px;white-space:normal;text-align:center;line-height:1.3;max-width:100%}
+@media(max-width:1100px){.todaytag{font-size:10px;padding:2px 7px}}
 .lec{margin:9px;padding:11px 12px;border-radius:20px;background:var(--sky);border:1px solid var(--line);border-left:4px solid var(--primary-2);font-size:13px;line-height:1.4;box-shadow:0 3px 10px rgba(47,143,216,.08);transition:transform .18s,box-shadow .18s}
 .lec:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(47,143,216,.16)}
 .lec .time{font-weight:700;color:var(--primary-dark)}
