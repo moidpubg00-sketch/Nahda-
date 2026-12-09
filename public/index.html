@@ -336,6 +336,7 @@ html[data-theme="dark"] .empty {
   <button class="navbtn active" data-page="home">Home</button>
   <button class="navbtn" data-page="subjects">Subjects</button>
   <button class="navbtn" data-page="practical">Practical Guide</button>
+  <button class="navbtn" data-page="questions">Question Bank</button>
   <button class="navbtn" data-page="library">Lecture Library</button>
   <button class="navbtn" data-page="admin">Admin</button>
   <button id="themeToggle" type="button" aria-label="Toggle dark mode">🌙</button>
@@ -399,9 +400,93 @@ html[data-theme="dark"] .empty {
 
 <section id="library" class="hidden"><h2>Lecture Library</h2><p class="muted">Select a specialty. Available lectures will appear below.</p><div class="row" style="margin-bottom:14px"><select id="filterSubject" style="max-width:330px"><option value="">All specialties</option></select><input id="lectureSearch" placeholder="Search lecture title…" style="max-width:330px"></div><div id="lectureStatus" class="notice">Loading library…</div><div class="grid" id="lectureList"></div></section>
 
+<!-- QUESTION BANK -->
+<section id="questions" class="hidden">
+  <h2>📝 Question Bank</h2>
+  <p class="muted">Practice dental MCQs and test your knowledge.</p>
+
+  <div class="row" style="margin-bottom:14px">
+    <select id="questionSubject" style="max-width:330px">
+      <option value="">All specialties</option>
+    </select>
+
+    <input
+      id="questionSearch"
+      placeholder="Search questions..."
+      style="max-width:330px"
+    >
+  </div>
+
+  <div id="questionStatus" class="notice">
+    Loading questions...
+  </div>
+
+  <div id="questionList"></div>
+</section>
+
 <section id="admin" class="hidden"><h2>Admin Dashboard</h2><div id="adminSetup" class="card"><h3>Connect Supabase</h3><p class="muted">Enter your project's URL and Publishable key. These are browser-safe public settings; never enter a Secret key here.</p><div class="formgrid"><div class="full"><label>Project URL</label><input id="projectUrl" placeholder="https://your-project.supabase.co"></div><div class="full"><label>Publishable key</label><input id="publishableKey" placeholder="sb_publishable_…"></div></div><div class="row" style="margin-top:12px"><button class="primary" id="saveConfig">Save connection</button><button id="clearConfig">Clear</button></div><div id="configMessage" class="muted small"></div></div>
 <div id="authPanel" class="card hidden" style="margin-top:14px"><h3>Administrator sign in</h3><p class="muted">Use the administrator email and password you created in Supabase Authentication.</p><div class="formgrid"><div><label>Email</label><input id="adminEmail" type="email" autocomplete="username"></div><div><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password"></div></div><div class="row" style="margin-top:12px"><button class="primary" id="signIn">Sign in</button><button id="signOut" class="hidden">Sign out</button></div><div id="authMessage" class="muted small"></div></div>
 <div id="uploadPanel" class="card hidden" style="margin-top:14px"><h3>Add a lecture</h3><div class="formgrid"><div class="full"><label>Lecture title</label><input id="lectureTitle" placeholder="e.g. Inferior Alveolar Nerve Block"></div><div><label>Specialty</label><select id="lectureSubject"></select></div><div><label>File (PDF or PPTX)</label><input id="lectureFile" type="file" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"></div><div class="full"><label>Short description (optional)</label><textarea id="lectureDescription" rows="2" placeholder="What does this lecture cover?"></textarea></div></div><div class="row" style="margin-top:12px"><button class="primary" id="uploadLecture">Upload lecture</button><span id="uploadMessage" class="muted small"></span></div></div>
+<!-- QUESTION MANAGEMENT -->
+<div id="questionAdmin" class="card hidden" style="margin-top:14px">
+  <h3>📝 Question Management</h3>
+  <p class="muted">Add MCQ questions to the student question bank.</p>
+
+  <div class="formgrid">
+    <div class="full">
+      <label>Specialty</label>
+      <select id="newQuestionSubject"></select>
+    </div>
+
+    <div class="full">
+      <label>Topic</label>
+      <input id="newQuestionTopic" placeholder="e.g. Local Anesthesia">
+    </div>
+
+    <div class="full">
+      <label>Question</label>
+      <textarea id="newQuestionText" rows="3"></textarea>
+    </div>
+
+    <div class="full">
+      <label>Option A</label>
+      <input id="optionA">
+    </div>
+    <div class="full">
+      <label>Option B</label>
+      <input id="optionB">
+    </div>
+    <div class="full">
+      <label>Option C</label>
+      <input id="optionC">
+    </div>
+    <div class="full">
+      <label>Option D</label>
+      <input id="optionD">
+    </div>
+
+    <div class="full">
+      <label>Correct Answer</label>
+      <select id="correctAnswer">
+        <option value="">Select correct answer</option>
+        <option value="A">A</option>
+        <option value="B">B</option>
+        <option value="C">C</option>
+        <option value="D">D</option>
+      </select>
+    </div>
+
+    <div class="full">
+      <label>Explanation</label>
+      <textarea id="newQuestionExplanation" rows="3"></textarea>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:12px">
+    <button class="primary" id="addQuestion" type="button">Add Question</button>
+    <span id="addQuestionMessage" class="muted small"></span>
+  </div>
+</div>
 <div id="bannerAdmin" class="card hidden" style="margin-top:14px">
   <h3>🖼️ Home Banner</h3>
   <p class="muted">Upload or replace the image displayed on the home page.</p>
@@ -474,7 +559,7 @@ const subjects = subjectGroups.flatMap(g => g.items.map(i => i[0]));
 const filter = $("filterSubject"), lectureSubject = $("lectureSubject"), schedSubject = $("schedSubject");
 
 subjects.forEach(s => {
-  [filter, lectureSubject, schedSubject].forEach(sel => {
+  [filter, lectureSubject, schedSubject, $("newQuestionSubject")].forEach(sel => {
     const o = document.createElement("option");
     o.value = s; o.textContent = s; sel.appendChild(o);
   });
@@ -506,6 +591,7 @@ function show(page) {
   document.querySelectorAll(".navbtn").forEach(b => b.classList.toggle("active", b.dataset.page === page));
   if (page === "library") loadLectures();
   if (page === "practical") loadGuides();
+  if (page === "questions") loadQuestions();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.querySelectorAll("[data-page]").forEach(b => b.onclick = () => show(b.dataset.page));
@@ -674,6 +760,7 @@ if (!visitRecorded) {
 
       await loadSchedule();
       await loadLectures();
+      await loadQuestions();
       await loadBanner();
 
       try {
@@ -732,6 +819,73 @@ $("signIn").onclick = async () => {
   await checkAdmin();
 };
 $("signOut").onclick = async () => {
+// QUESTION BANK SEARCH
+$("questionSubject").addEventListener("change", loadQuestions);
+$("questionSearch").addEventListener("input", loadQuestions);
+// ADD QUESTION TO SUPABASE
+$("addQuestion").addEventListener("click", async () => {
+  const msg = $("addQuestionMessage");
+  const button = $("addQuestion");
+
+  if (!supa || !isAdmin || !session) {
+    msg.textContent = "Administrator access required.";
+    return;
+  }
+
+  const specialty = $("newQuestionSubject").value;
+  const topic = $("newQuestionTopic").value.trim();
+  const question = $("newQuestionText").value.trim();
+
+  const options = [
+    $("optionA").value.trim(),
+    $("optionB").value.trim(),
+    $("optionC").value.trim(),
+    $("optionD").value.trim()
+  ];
+
+  const correctAnswer = $("correctAnswer").value;
+  const explanation = $("newQuestionExplanation").value.trim();
+
+  if (!specialty || !question || options.some(x => !x) || !correctAnswer) {
+    msg.textContent = "Please complete all required fields.";
+    return;
+  }
+
+  button.disabled = true;
+  msg.textContent = "Saving question...";
+
+  try {
+    const { error } = await supa.from("questions").insert({
+      specialty,
+      topic,
+      question,
+      options,
+      correct_answer: correctAnswer,
+      explanation,
+      is_published: true
+    });
+
+    if (error) throw error;
+
+    msg.textContent = "Question added successfully!";
+
+    $("newQuestionTopic").value = "";
+    $("newQuestionText").value = "";
+    $("optionA").value = "";
+    $("optionB").value = "";
+    $("optionC").value = "";
+    $("optionD").value = "";
+    $("correctAnswer").value = "";
+    $("newQuestionExplanation").value = "";
+
+    await loadQuestions();
+
+  } catch (error) {
+    msg.textContent = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
   await supa.auth.signOut(); session = null; isAdmin = false;
   $("uploadPanel").classList.add("hidden"); $("signOut").classList.add("hidden"); $("signIn").classList.remove("hidden");
   $("authMessage").textContent = "Signed out.";
@@ -743,6 +897,7 @@ function updateAdminUI() {
   $("guideAdmin").classList.toggle("hidden", !isAdmin);
   $("bannerAdmin").classList.toggle("hidden", !isAdmin);
   $("statsAdmin").classList.toggle("hidden", !isAdmin);
+  $("questionAdmin").classList.toggle("hidden", !isAdmin);
 
   renderGuides();
   renderSchedule();
@@ -821,6 +976,138 @@ async function loadLectures() {
   });
 }
 
+// QUESTION BANK
+async function loadQuestions() {
+  const list = $("questionList");
+  const status = $("questionStatus");
+
+  if (!list || !status) return;
+
+  if (!supa) {
+    status.textContent = "Database connection unavailable.";
+    return;
+  }
+
+  status.textContent = "Loading questions...";
+  list.innerHTML = "";
+
+  const { data, error } = await supa
+    .from("questions")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    status.textContent = "Could not load questions: " + error.message;
+    return;
+  }
+
+  const subjectSelect = $("questionSubject");
+  const oldSubject = subjectSelect.value;
+
+  const specialties = [...new Set(
+    (data || []).map(q => q.specialty).filter(Boolean)
+  )].sort();
+
+  subjectSelect.innerHTML = '<option value="">All specialties</option>';
+
+  specialties.forEach(subject => {
+    const option = document.createElement("option");
+    option.value = subject;
+    option.textContent = subject;
+    subjectSelect.append(option);
+  });
+
+  subjectSelect.value = oldSubject;
+
+  const chosen = subjectSelect.value;
+  const term = $("questionSearch").value.toLowerCase().trim();
+
+  const rows = (data || []).filter(q =>
+    (!chosen || q.specialty === chosen) &&
+    (!term ||
+      (q.question || "").toLowerCase().includes(term) ||
+      (q.topic || "").toLowerCase().includes(term))
+  );
+
+  if (!rows.length) {
+    status.textContent = "No questions found.";
+    return;
+  }
+
+  status.textContent = `${rows.length} question(s) available.`;
+
+  rows.forEach((q, index) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.marginBottom = "14px";
+
+    const heading = document.createElement("h3");
+    heading.textContent = `${index + 1}. ${q.question}`;
+
+    const tag = document.createElement("span");
+    tag.className = "pill";
+    tag.textContent = q.specialty;
+
+    const optionsBox = document.createElement("div");
+    optionsBox.style.marginTop = "14px";
+
+    const feedback = document.createElement("p");
+    feedback.className = "notice hidden";
+
+    const groupName = `question_${q.id}`;
+
+    (q.options || []).forEach((option, i) => {
+      const letter = ["A", "B", "C", "D"][i];
+
+      const label = document.createElement("label");
+      label.style.cssText =
+        "display:flex;gap:10px;align-items:center;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;cursor:pointer";
+
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = groupName;
+      radio.value = letter;
+      radio.style.width = "auto";
+
+      const text = document.createElement("span");
+      text.textContent = `${letter}. ${option}`;
+
+      label.append(radio, text);
+      optionsBox.append(label);
+    });
+
+    const checkButton = document.createElement("button");
+    checkButton.type = "button";
+    checkButton.textContent = "Check Answer";
+
+    checkButton.onclick = () => {
+      const selected = card.querySelector(
+        `input[name="${groupName}"]:checked`
+      );
+
+      if (!selected) {
+        feedback.classList.remove("hidden");
+        feedback.textContent = "Please select an answer first.";
+        return;
+      }
+
+      const correct = selected.value === q.correct_answer;
+
+      feedback.classList.remove("hidden");
+      feedback.textContent = correct
+        ? "✓ Correct answer!"
+        : `✗ Incorrect. Correct answer: ${q.correct_answer}`;
+
+      if (q.explanation) {
+        feedback.textContent += " Explanation: " + q.explanation;
+      }
+    };
+
+    card.append(tag, heading, optionsBox, checkButton, feedback);
+    list.append(card);
+  });
+}
+
 async function deleteLecture(x) {
   if (!supa || !session || !isAdmin) { alert("Administrator access is required."); return; }
   if (!confirm("Delete this lecture?")) return;
@@ -832,6 +1119,7 @@ async function deleteLecture(x) {
   }
   await loadLectures();
 }
+await loadQuestions();
 
 $("uploadLecture").onclick = async () => {
   const title = $("lectureTitle").value.trim(), specialty = $("lectureSubject").value, file = $("lectureFile").files[0], description = $("lectureDescription").value.trim();
