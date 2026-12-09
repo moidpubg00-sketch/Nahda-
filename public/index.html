@@ -1,4 +1,4 @@
-	<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2f8fd8">
 <title>Dental Reference | Learning Hub</title>
 <style>
-:root{--primary:#2f8fd8;--primary-2:#62b9f2;--primary-dark:#1b6aa8;--sky:#eaf5fd;--sky-2:#d6ebfa;--bg:#f4faff;--ink:#17324b;--muted:#60798f;--line:#dcebf7;--shadow:0 8px 24px rgba(47,143,216,.12)}
+:root{--primary:#2f8fd8;--primary-2:#62b9f2;--primary-dark:#1b6aa8;--sky:#eaf5fd;--sky-2:#d6ebfa;--bg:#f4faff;--ink:#17324b;--muted:#60798f;--line:#dcebf7;--border:#dcebf7;--shadow:0 8px 24px rgba(47,143,216,.12)}
 *{box-sizing:border-box}
 html{min-height:100%;background:var(--bg)}
 body{min-height:100vh;margin:0;font-family:Arial,Tahoma,sans-serif;background:linear-gradient(180deg,#e6f3fd 0,#f6fbff 360px,#fff 100%);color:var(--ink)}
@@ -1163,7 +1163,10 @@ async function deleteLecture(x) {
   }
   await loadLectures();
 }
-
+    card.append(tag, heading, optionsBox, checkButton, feedback);
+    list.append(card);
+  });
+}
 
 $("uploadLecture").onclick = async () => {
   const title = $("lectureTitle").value.trim(), specialty = $("lectureSubject").value, file = $("lectureFile").files[0], description = $("lectureDescription").value.trim();
