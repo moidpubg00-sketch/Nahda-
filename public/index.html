@@ -1,4 +1,4 @@
-<!doctype html>
+	<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1095,45 +1095,62 @@ label.style.cssText =
     checkButton.type = "button";
     checkButton.textContent = "Check Answer";
 
-    checkButton.onclick = () => {
-      const selected = card.querySelector(
-        `input[name="${groupName}"]:checked`
-      );
+    
+checkButton.onclick = async () => {
+  const selected = card.querySelector(
+    `input[name="${groupName}"]:checked`
+  );
 
-      if (!selected) {
-        feedback.classList.remove("hidden");
-        feedback.textContent = "Please select an answer first.";
-        return;
-      }
-
-      const correct = selected.value === q.correct_answer;
-card.querySelectorAll("label[data-answer]").forEach(label => {
-  const answer = label.dataset.answer;
-
-  if (answer === q.correct_answer) {
-    label.style.background = "#dcfce7";
-    label.style.border = "2px solid #16a34a";
-    label.style.color = "#166534";
-  } else if (answer === selected.value) {
-    label.style.background = "#fee2e2";
-    label.style.border = "2px solid #dc2626";
-    label.style.color = "#991b1b";
+  if (!selected) {
+    feedback.classList.remove("hidden");
+    feedback.textContent = "Please select an answer first.";
+    return;
   }
-});
-      feedback.classList.remove("hidden");
-      feedback.textContent = correct
-        ? "✓ Correct answer!"
-        : `✗ Incorrect. Correct answer: ${q.correct_answer}`;
 
-      if (q.explanation) {
-        feedback.textContent += " Explanation: " + q.explanation;
+  checkButton.disabled = true;
+  feedback.classList.remove("hidden");
+  feedback.textContent = "Checking answer...";
+
+  try {
+    const { data, error } = await supa.rpc(
+      "check_question_answer",
+      {
+        p_question_id: q.id,
+        p_selected_answer: selected.value
       }
-    };
+    );
 
-    card.append(tag, heading, optionsBox, checkButton, feedback);
-    list.append(card);
-  });
-}
+    if (error) throw error;
+
+    card.querySelectorAll("label[data-answer]").forEach(label => {
+      const answer = label.dataset.answer;
+
+      if (answer === data.correct_answer) {
+        label.style.background = "#dcfce7";
+        label.style.border = "2px solid #16a34a";
+        label.style.color = "#166534";
+      } else if (answer === selected.value) {
+        label.style.background = "#fee2e2";
+        label.style.border = "2px solid #dc2626";
+        label.style.color = "#991b1b";
+      }
+    });
+
+    feedback.textContent = data.is_correct
+      ? "✓ Correct answer!"
+      : `✗ Incorrect. Correct answer: ${data.correct_answer}`;
+
+    if (data.explanation) {
+      feedback.textContent += " Explanation: " + data.explanation;
+    }
+
+  } catch (error) {
+    feedback.textContent = "Checking failed: " + error.message;
+  } finally {
+    checkButton.disabled = false;
+  }
+};
+
 
 async function deleteLecture(x) {
   if (!supa || !session || !isAdmin) { alert("Administrator access is required."); return; }
