@@ -20,13 +20,17 @@ header>*{position:relative}
 header h1{font-size:clamp(19px,3vw,26px);margin:6px 0 4px}
 header p{color:#eaf6ff;margin:0;font-size:13px}
 nav{display:flex;gap:6px;flex-wrap:wrap;background:#fff;padding:8px 10px;margin:-20px auto 0;width:calc(100% - 24px);max-width:1100px;border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line);position:sticky;top:10px;z-index:5}
-#themeBar{display:flex;justify-content:flex-end;max-width:1100px;margin:0 auto;padding:10px 14px 0}
+#themeBar{display:flex;justify-content:flex-end;align-items:center;gap:8px;max-width:1100px;margin:0 auto;padding:10px 14px 0;position:relative;z-index:60}
 #themeBar button{padding:6px 12px;font-size:16px;line-height:1}
-.update-row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);cursor:pointer;margin-bottom:8px}
-.update-row:hover{border-color:var(--primary)}
-.update-icon{font-size:20px;flex:none}
-.update-title{font-weight:700}
-.update-meta{font-size:12px;color:var(--muted)}
+#notifWrap{position:relative}
+#notifBell{position:relative}
+#notifCount{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+#notifPanel{position:absolute;top:calc(100% + 8px);right:0;width:320px;max-width:calc(100vw - 28px);max-height:70vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:60}
+#notifPanel h3{margin:6px 10px 8px;font-size:15px;color:var(--primary-dark)}
+.notif-row{display:block;width:100%;text-align:right;padding:9px 10px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font-size:13px;line-height:1.5;cursor:pointer;border-radius:8px}
+.notif-row:last-child{border-bottom:0}
+.notif-row:hover{background:var(--sky)}
+.notif-empty{padding:12px 10px;font-size:13px;color:var(--muted);text-align:center}
 button{border:0;border-radius:12px;padding:11px 16px;background:var(--sky);color:var(--primary-dark);font:inherit;font-weight:700;cursor:pointer;transition:.18s}
 button:hover{background:var(--sky-2);transform:translateY(-1px)}
 button:disabled{opacity:.5;cursor:not-allowed;transform:none}
@@ -406,7 +410,7 @@ html[data-theme="dark"] .lec.lecture-active{background:#14532d !important;border
 html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.lecture-active .ltitle,html[data-theme="dark"] .lec.lecture-active .lplace{color:#dcfce7 !important}
 </style></head>
 <body>
-<div id="themeBar"><button id="themeToggle" type="button" aria-label="Toggle dark mode">🌙</button></div>
+<div id="themeBar"><div id="notifWrap"><button id="notifBell" type="button" aria-label="Notifications">🔔<span id="notifCount" class="hidden">0</span></button><div id="notifPanel" class="hidden"><h3>🔔 الإشعارات</h3><div id="notifList"><p class="notif-empty">لا توجد إشعارات بعد.</p></div></div></div><button id="themeToggle" type="button" aria-label="Toggle dark mode">🌙</button></div>
 <header><div class="brand">🦷 DENTAL REFERENCE</div><h1>Your Dental Learning Hub</h1><p>Learn • Practice • Explore • Improve</p></header>
 <nav>
   <button class="navbtn active" data-page="home">Home</button>
@@ -421,11 +425,6 @@ html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.l
   <div id="homeBannerText" class="batch8-banner"><img src="hero.webp" alt="Batch 8 dental students" onerror="this.style.display='none'"><div class="batch8-overlay"><strong>Batch 8</strong><span>Dental Students — lectures, practical guides and questions, all in one place</span></div></div>
   <div id="homeBanner" class="home-banner hidden">
     <img id="homeBannerImage" alt="Dental Reference banner">
-  </div>
-  <div class="card" id="updatesCard">
-    <h2 style="margin-bottom:4px">🔔 Latest Updates</h2>
-    <p class="muted" style="margin:0 0 12px">New lectures and guides appear here automatically.</p>
-    <div id="updatesList"><p class="muted">Loading updates…</p></div>
   </div>
   <div class="card">
     <div class="row between">
@@ -670,7 +669,7 @@ subjects.forEach(s => {
 });
 // Lecture counts per subject (display name), filled in by loadLectures().
 let lectureCounts = {}, lectureCountsLoaded = false;
-// All lectures, kept for the Latest Updates card on Home.
+// All lectures, kept for the notifications bell in the top bar.
 let allLectures = [];
 
 function renderSubjects(term) {
@@ -1136,9 +1135,9 @@ async function loadLectures() {
   setStatus("Loading lectures…");
   list.innerHTML = "";
   const { data, error } = await supa.from("lectures").select("*").order("created_at", { ascending: false });
-  if (error) { setStatus("Could not load lectures: " + error.message, true); list.innerHTML = ""; allLectures = []; renderUpdates(); return; }
+  if (error) { setStatus("Could not load lectures: " + error.message, true); list.innerHTML = ""; allLectures = []; renderNotifications(); return; }
   allLectures = data || [];
-  renderUpdates();
+  renderNotifications();
 
   const chosen = filter.value;
   const term = $("lectureSearch").value.toLowerCase();
@@ -1863,14 +1862,14 @@ async function loadGuides() {
     status.className = "notice";
     status.textContent = "The shared Practical Guides are temporarily unavailable. Please check the Supabase connection.";
     list.innerHTML = ""; guides = [];
-    renderUpdates();
+    renderNotifications();
     return;
   }
   status.className = "notice"; status.textContent = "Loading guides…";
   const { data, error } = await supa.from("practical_guides").select("*").order("created_at", { ascending: false });
   if (error) {
     guides = []; list.innerHTML = "";
-    renderUpdates();
+    renderNotifications();
     const missing = /practical_guides|does not exist|schema cache/i.test(error.message || "") || error.code === "42P01" || error.code === "PGRST205";
     if (missing) showSetupNotice();
     else { status.className = "notice danger"; status.textContent = "Could not load guides: " + error.message; }
@@ -1878,40 +1877,60 @@ async function loadGuides() {
   }
   guides = data || [];
   renderGuides();
-  renderUpdates();
+  renderNotifications();
 }
 
-// LATEST UPDATES (Home card): the 8 newest lectures + practical guides,
-// newest first. Fully data-driven — anything added later in Supabase shows
-// here automatically. Called whenever lectures or guides finish loading.
-function renderUpdates() {
-  const list = $("updatesList");
-  if (!list) return;
+// NOTIFICATIONS (small bell in the top bar): the 8 newest lectures +
+// practical guides, newest first, as small Arabic rows. Fully data-driven
+// — anything added later in Supabase shows here automatically. Called
+// whenever lectures or guides finish loading.
+function renderNotifications() {
+  const panel = $("notifList");
+  const badge = $("notifCount");
   const items = [];
-  (allLectures || []).forEach(x => items.push({ kind: "lecture", icon: "📚", title: x.title || "Untitled lecture", sub: displaySubject(x.specialty), date: x.created_at }));
-  (guides || []).forEach(g => items.push({ kind: "guide", icon: "🩺", title: g.title || "Untitled guide", sub: guideCat(g.category).label, date: g.created_at, category: g.category }));
+  (allLectures || []).forEach(x => items.push({ kind: "lecture", title: x.title || "Untitled lecture", date: x.created_at }));
+  (guides || []).forEach(g => items.push({ kind: "guide", title: g.title || "Untitled guide", date: g.created_at, category: g.category }));
   items.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
   const rows = items.slice(0, 8);
-  list.innerHTML = "";
-  if (!rows.length) { list.innerHTML = "<p class=\"muted\">No updates yet.</p>"; return; }
+  if (badge) {
+    badge.textContent = String(rows.length);
+    badge.classList.toggle("hidden", rows.length === 0);
+  }
+  if (!panel) return;
+  panel.innerHTML = "";
+  if (!rows.length) { panel.innerHTML = "<p class=\"notif-empty\">لا توجد إشعارات بعد.</p>"; return; }
   rows.forEach(it => {
     const btn = document.createElement("button");
-    btn.type = "button"; btn.className = "update-row";
+    btn.type = "button"; btn.className = "notif-row";
     const d = it.date ? new Date(it.date) : null;
     const dateText = (d && !isNaN(d)) ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
-    const icon = document.createElement("span"); icon.className = "update-icon"; icon.textContent = it.icon;
-    const body = document.createElement("span");
-    const t = document.createElement("span"); t.className = "update-title"; t.textContent = it.title;
-    const m = document.createElement("span"); m.className = "update-meta"; m.textContent = (it.sub ? it.sub + " • " : "") + dateText;
-    body.append(t, document.createElement("br"), m);
-    btn.append(icon, body);
+    btn.textContent = (it.kind === "lecture" ? "تمت إضافة محاضرة " : "تمت إضافة دليل ") + it.title + (dateText ? " — " + dateText : "");
     btn.onclick = () => {
+      closeNotifPanel();
       if (it.kind === "lecture") { show("library"); }
       else { show("practical"); guideFilter = it.category || ""; selectedGuide = null; renderGuides(); }
     };
-    list.append(btn);
+    panel.append(btn);
   });
 }
+
+function closeNotifPanel() {
+  const panel = $("notifPanel");
+  if (panel) panel.classList.add("hidden");
+}
+
+const notifBell = $("notifBell");
+if (notifBell) {
+  notifBell.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const panel = $("notifPanel");
+    if (panel) panel.classList.toggle("hidden");
+  });
+}
+document.addEventListener("click", (e) => {
+  const wrap = $("notifWrap");
+  if (wrap && !wrap.contains(e.target)) closeNotifPanel();
+});
 
 // Search helpers: normalise British/American spelling (anaesthesia ->
 // anesthesia) and common Arabic letter forms, so "local anaesthesia",
