@@ -983,6 +983,37 @@ function tickNextCountdown() {
 setInterval(tickNextCountdown, 1000);
 
 // ---------- Question of the Day (question text only, no answers) ----------
+// Rephrase MCQ stems into direct open questions, for the QOTD display only.
+// Stored questions, the Question Bank and the check-answer flow are untouched.
+function toOpenQuestion(text) {
+  if (!text) return text;
+  let t = String(text).trim();
+  const rules = [
+    [/^which of the following is the definition of\s+(.+?)\??$/i, "What is the definition of $1?"],
+    [/^which of the following best describes\s+(.+?)\??$/i, "Describe $1."],
+    [/^which of the following (?:is|are) one of the\s+(.+?)\??$/i, "What are the $1?"],
+    [/^which of the following is not\s+(.+?)\??$/i, "What is NOT $1?"],
+    [/^which of the following is (a|an)\s+(.+?)\??$/i, "What is $1 $2?"],
+    [/^which of the following (increases|decreases|causes|prevents)\s+(.+?)\??$/i, "What $1 $2?"],
+    [/^which of the following is\s+(.+?)\??$/i, "What is $1?"],
+    [/^which of the following are\s+(.+?)\??$/i, "What are $1?"],
+    [/^which statement (?:correctly )?describes\s+(.+?)\??$/i, "Describe $1."],
+    [/^which (three|two|four|five|six|seven|eight|nine|ten)\s+(.+?)\??$/i, "What $1 $2?"],
+    [/^(.+?),\s*which (factor|measure|technique|method|step|type|part|stage)\s+(.+?)\??$/i, "$1, what $2 $3?"],
+    [/^which (factor|measure|technique|method|step|type|part|stage)\s+(.+?)\??$/i, "What $1 $2?"],
+    [/^which of the following\s+(.+?)\??$/i, "What $1?"],
+  ];
+  for (const [re, rep] of rules) {
+    if (re.test(t)) return t.replace(re, rep);
+  }
+  // "... . Which measure is this?" -> "... . What measure is this?"
+  if (/[.?!]\s*which (factor|measure|technique|method|step|type|part|stage)\b/i.test(t)) {
+    return t.replace(/([.?!]\s*)which (factor|measure|technique|method|step|type|part|stage)\b/gi, "$1What $2");
+  }
+  // "according to which ..." -> "according to what ..."
+  if (/according to which\s/i.test(t)) return t.replace(/according to which\s/gi, "according to what ");
+  return t;
+}
 let qotdQuestions = [];
 function renderQotd() {
   const body = $("qotdBody");
@@ -992,8 +1023,8 @@ function renderQotd() {
   const q = qotdQuestions[doy % qotdQuestions.length];
   body.innerHTML = "";
   body.append(el("span", { class: "pill", text: displaySubject(q.specialty) + (q.topic ? " • " + q.topic : "") }));
-  body.append(el("div", { class: "qotd-q", text: q.question }));
-  body.append(el("div", { class: "nextlec-meta", text: "فكر فيها — والإجابة في بنك الأسئلة" }));
+  body.append(el("div", { class: "qotd-q", text: toOpenQuestion(q.question) }));
+  body.append(el("div", { class: "nextlec-meta", text: "سؤال مفتوح — جاوب من راسك" }));
   const btn = el("button", { class: "primary", type: "button", text: "Open Question Bank" });
   btn.style.marginTop = "12px";
   btn.onclick = () => show("questions");
