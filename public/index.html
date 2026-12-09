@@ -1073,7 +1073,9 @@ async function loadQuestions() {
       const letter = ["A", "B", "C", "D"][i];
 
       const label = document.createElement("label");
-      label.style.cssText =
+label.dataset.answer = letter;
+
+label.style.cssText =
         "display:flex;gap:10px;align-items:center;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;cursor:pointer";
 
       const radio = document.createElement("input");
@@ -1105,7 +1107,19 @@ async function loadQuestions() {
       }
 
       const correct = selected.value === q.correct_answer;
+card.querySelectorAll("label[data-answer]").forEach(label => {
+  const answer = label.dataset.answer;
 
+  if (answer === q.correct_answer) {
+    label.style.background = "#dcfce7";
+    label.style.border = "2px solid #16a34a";
+    label.style.color = "#166534";
+  } else if (answer === selected.value) {
+    label.style.background = "#fee2e2";
+    label.style.border = "2px solid #dc2626";
+    label.style.color = "#991b1b";
+  }
+});
       feedback.classList.remove("hidden");
       feedback.textContent = correct
         ? "✓ Correct answer!"
