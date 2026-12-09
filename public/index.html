@@ -1,4 +1,4 @@
-<!doctype html>
+	<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -594,7 +594,12 @@ function show(page) {
   if (page === "questions") loadQuestions();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-document.querySelectorAll("[data-page]").forEach(b => b.onclick = () => show(b.dataset.page));
+document.querySelectorAll("[data-page]").forEach(b => {
+  b.addEventListener("click", () => {
+    console.log("Clicked page:", b.dataset.page);
+    show(b.dataset.page);
+  });
+});
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-specialty]");
@@ -818,10 +823,23 @@ $("signIn").onclick = async () => {
   $("authMessage").textContent = "Signed in. Checking administrator permission…";
   await checkAdmin();
 };
+
 $("signOut").onclick = async () => {
+  await supa.auth.signOut();
+  session = null;
+  isAdmin = false;
+  $("uploadPanel").classList.add("hidden");
+  $("signOut").classList.add("hidden");
+  $("signIn").classList.remove("hidden");
+  $("authMessage").textContent = "Signed out.";
+  updateAdminUI();
+  loadLectures();
+};
+
 // QUESTION BANK SEARCH
 $("questionSubject").addEventListener("change", loadQuestions);
 $("questionSearch").addEventListener("input", loadQuestions);
+
 // ADD QUESTION TO SUPABASE
 $("addQuestion").addEventListener("click", async () => {
   const msg = $("addQuestionMessage");
@@ -886,12 +904,7 @@ $("addQuestion").addEventListener("click", async () => {
     button.disabled = false;
   }
 });
-  await supa.auth.signOut(); session = null; isAdmin = false;
-  $("uploadPanel").classList.add("hidden"); $("signOut").classList.add("hidden"); $("signIn").classList.remove("hidden");
-  $("authMessage").textContent = "Signed out.";
-  updateAdminUI();
-  loadLectures();
-};
+
 
 function updateAdminUI() {
   $("guideAdmin").classList.toggle("hidden", !isAdmin);
@@ -1119,7 +1132,7 @@ async function deleteLecture(x) {
   }
   await loadLectures();
 }
-await loadQuestions();
+
 
 $("uploadLecture").onclick = async () => {
   const title = $("lectureTitle").value.trim(), specialty = $("lectureSubject").value, file = $("lectureFile").files[0], description = $("lectureDescription").value.trim();
