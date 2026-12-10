@@ -1635,6 +1635,7 @@ $("lectureSearch").oninput = loadLectures;
 const CATEGORIES = [
   { id: "Periodontics", label: "Periodontics", icon: "🦷" },
   { id: "Anesthesia", label: "Anesthesia", icon: "💉" },
+  { id: "OMFs", label: "OMFs", icon: "🦴" },
   { id: "Fillings", label: "Fillings", icon: "🦷" },
   { id: "Prosthodontics", label: "Prosthodontics", icon: "👑" },
   { id: "Orthodontics", label: "Orthodontics", icon: "📐" },
@@ -2159,6 +2160,7 @@ function normGuideText(s) {
 }
 const GUIDE_SEARCH_SYNONYMS = {
   "Anesthesia": ["anesthesia", "local anesthesia", "nerve block", "injection", "التخدير", "التخدير الموضعي", "تخدير موضعي"],
+  "OMFs": ["omfs", "oral surgery", "oral & maxillofacial surgery", "maxillofacial", "extraction", "tooth extraction", "dry socket", "wisdom tooth", "impacted", "third molar", "pericoronitis", "ludwig", "ludwigs angina", "fracture", "jaw fracture", "le fort", "cyst", "radicular cyst", "dentigerous cyst", "جراحة الفم", "جراحة الوجه والفكين", "خلع", "خلع الأسنان", "ضرس العقل", "كسر الفك", "خراج"],
   "Periodontics": ["periodontics", "perio", "gum", "gums", "gingivitis", "periodontitis", "scaling", "root planing", "pocket", "probing", "اللثة", "أمراض اللثة"],
   "Root Canal": ["root canal", "endodontics", "endo", "pulp", "gutta percha", "obturation", "علاج الجذور", "العصب"],
   "Orthodontics": ["orthodontics", "ortho", "braces", "bracket", "wire", "malocclusion", "تقويم", "تقويم الأسنان"],
