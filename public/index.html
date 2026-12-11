@@ -434,6 +434,7 @@ html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.l
   <button class="navbtn" data-page="practical">Practical Guide</button>
   <button class="navbtn" data-page="questions">Question Bank</button>
   <button class="navbtn" data-page="library">Lecture Library</button>
+  <button class="navbtn" data-page="pastpapers">📄 Past Papers</button>
   <button class="navbtn" data-page="atlas">🦷 3D Atlas</button>
   <button class="navbtn" data-page="admin">Admin</button>
 </nav>
@@ -511,6 +512,27 @@ html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.l
 
 <section id="library" class="hidden"><h2>Lecture Library</h2><div class="row" style="margin-bottom:4px"><button type="button" data-go="subjects">← Subjects</button></div><p class="muted">Select a specialty. Available lectures will appear below.</p><div class="row" style="margin-bottom:14px"><select id="filterSubject" style="max-width:330px"><option value="">All specialties</option></select><input id="lectureSearch" placeholder="Search lecture title…" style="max-width:330px"></div><div id="lectureStatus" class="notice">Loading library…</div><div class="grid" id="lectureList"></div></section>
 
+<!-- PAST PAPERS -->
+<section id="pastpapers" class="hidden">
+  <h2>📄 Past Papers</h2>
+  <p class="muted">امتحانات قديمة — Old exams, organised by semester. Pick a semester below.</p>
+  <div class="row"><input class="search" id="pastPaperSearch" placeholder="Search semesters… ابحث عن سمستر" style="margin:0;flex:1;min-width:200px"></div>
+  <div id="pastPaperStatus" class="notice hidden" style="margin-top:14px"></div>
+  <div id="pastPaperEmpty" class="notice hidden" style="margin-top:14px">No semester matches your search.</div>
+  <div class="grid" id="pastPaperList" style="margin-top:14px">
+    <div class="card past-paper-card"><h3>📄 Semester One</h3><div class="pp-list" data-semester="Semester One"><p class="muted">لسه ما نزلت امتحانات قديمة للسمستر ده.</p></div></div>
+    <div class="card past-paper-card"><h3>📄 Semester Two</h3><div class="pp-list" data-semester="Semester Two"><p class="muted">لسه ما نزلت امتحانات قديمة للسمستر ده.</p></div></div>
+    <div class="card past-paper-card"><h3>📄 Semester Three</h3><div class="pp-list" data-semester="Semester Three"><p class="muted">لسه ما نزلت امتحانات قديمة للسمستر ده.</p></div></div>
+    <div class="card past-paper-card"><h3>📄 Semester Four</h3><div class="pp-list" data-semester="Semester Four"><p class="muted">لسه ما نزلت امتحانات قديمة للسمستر ده.</p></div></div>
+    <div class="card past-paper-card"><h3>📄 Semester Five</h3><div class="pp-list" data-semester="Semester Five"><p class="muted">لسه ما نزلت امتحانات قديمة للسمستر ده.</p></div></div>
+    <div class="card past-paper-card"><h3>📄 Semester Six</h3><div class="pp-list" data-semester="Semester Six"><p class="muted">لسه ما نزلت امتحانات قديمة للسمستر ده.</p></div></div>
+    <div class="card past-paper-card"><h3>📄 Semester Seven</h3><div class="pp-list" data-semester="Semester Seven"><p class="muted">لسه ما نزلت امتحانات قديمة للسمستر ده.</p></div></div>
+    <div class="card past-paper-card"><h3>📄 Semester Eight</h3><div class="pp-list" data-semester="Semester Eight"><p class="muted">لسه ما نزلت امتحانات قديمة للسمستر ده.</p></div></div>
+    <div class="card past-paper-card"><h3>📄 Semester Nine</h3><div class="pp-list" data-semester="Semester Nine"><p class="muted">لسه ما نزلت امتحانات قديمة للسمستر ده.</p></div></div>
+    <div class="card past-paper-card"><h3>📄 Semester Ten</h3><div class="pp-list" data-semester="Semester Ten"><p class="muted">لسه ما نزلت امتحانات قديمة للسمستر ده.</p></div></div>
+  </div>
+</section>
+
 <!-- QUESTION BANK -->
 <section id="questions" class="hidden">
   <h2>📝 Question Bank</h2>
@@ -558,6 +580,19 @@ html[data-theme="dark"] .lec.lecture-active .time,html[data-theme="dark"] .lec.l
 <section id="admin" class="hidden"><h2>Admin Dashboard</h2><div id="adminSetup" class="card"><h3>Connect Supabase</h3><p class="muted">Enter your project's URL and Publishable key. These are browser-safe public settings; never enter a Secret key here.</p><div class="formgrid"><div class="full"><label>Project URL</label><input id="projectUrl" placeholder="https://your-project.supabase.co"></div><div class="full"><label>Publishable key</label><input id="publishableKey" placeholder="sb_publishable_…"></div></div><div class="row" style="margin-top:12px"><button class="primary" id="saveConfig">Save connection</button><button id="clearConfig">Clear</button></div><div id="configMessage" class="muted small"></div></div>
 <div id="authPanel" class="card hidden" style="margin-top:14px"><h3>Administrator sign in</h3><p class="muted">Use the administrator email and password you created in Supabase Authentication.</p><div class="formgrid"><div><label>Email</label><input id="adminEmail" type="email" autocomplete="username"></div><div><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password"></div></div><div class="row" style="margin-top:12px"><button class="primary" id="signIn">Sign in</button><button id="signOut" class="hidden">Sign out</button></div><div id="authMessage" class="muted small"></div></div>
 <div id="uploadPanel" class="card hidden" style="margin-top:14px"><h3>Add a lecture</h3><div class="formgrid"><div class="full"><label>Lecture title</label><input id="lectureTitle" placeholder="e.g. Inferior Alveolar Nerve Block"></div><div><label>Specialty</label><select id="lectureSubject"></select></div><div><label>File (PDF or PPTX)</label><input id="lectureFile" type="file" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"></div><div class="full"><label>Short description (optional)</label><textarea id="lectureDescription" rows="2" placeholder="What does this lecture cover?"></textarea></div></div><div class="row" style="margin-top:12px"><button class="primary" id="uploadLecture">Upload lecture</button><span id="uploadMessage" class="muted small"></span></div></div>
+<!-- PAST PAPER MANAGEMENT (admin only) -->
+<div id="pastPaperAdmin" class="card hidden" style="margin-top:14px">
+  <h3>📄 Add Past Paper</h3>
+  <p class="muted">Upload an old exam. It will appear only in Past Papers, under its semester — never in the Lecture Library, Question Bank or Practical Guide.</p>
+  <div class="formgrid">
+    <div><label>Semester</label><select id="ppSemester"><option value="Semester One">Semester One</option><option value="Semester Two">Semester Two</option><option value="Semester Three">Semester Three</option><option value="Semester Four">Semester Four</option><option value="Semester Five">Semester Five</option><option value="Semester Six">Semester Six</option><option value="Semester Seven">Semester Seven</option><option value="Semester Eight">Semester Eight</option><option value="Semester Nine">Semester Nine</option><option value="Semester Ten">Semester Ten</option></select></div>
+    <div><label>Subject</label><select id="ppSubject"></select></div>
+    <div class="full"><label>Exam title</label><input id="ppTitle" placeholder="e.g. Periodontics Final Exam"></div>
+    <div><label>Year (optional)</label><input id="ppYear" type="number" min="2000" max="2100" placeholder="e.g. 2024"></div>
+    <div><label>Exam file (PDF)</label><input id="ppFile" type="file" accept=".pdf,application/pdf"></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="primary" id="uploadPastPaper">Upload past paper</button><span id="ppUploadMessage" class="muted small"></span></div>
+</div>
 <!-- QUESTION MANAGEMENT -->
 <div id="questionAdmin" class="card hidden" style="margin-top:14px">
   <h3>📝 Question Management</h3>
@@ -710,7 +745,7 @@ subjects.forEach(s => {
   const label = displaySubject(s);
   if (seenSubjectLabels.has(label)) return;
   seenSubjectLabels.add(label);
-  [filter, lectureSubject, schedSubject, $("newQuestionSubject")].forEach(sel => {
+  [filter, lectureSubject, schedSubject, $("newQuestionSubject"), $("ppSubject")].forEach(sel => {
     const o = document.createElement("option");
     o.value = s; o.textContent = label; sel.appendChild(o);
   });
@@ -749,11 +784,153 @@ function renderSubjects(term) {
   if (!found) box.append(el("div", { class: "notice", text: "No subject matches your search." }));
 }
 $("subjectSearch").addEventListener("input", e => renderSubjects(e.target.value));
+// Past Papers: filter semester cards by name (no data is loaded here).
+$("pastPaperSearch").addEventListener("input", e => {
+  const t = (e.target.value || "").trim().toLowerCase();
+  let visible = 0;
+  document.querySelectorAll(".past-paper-card").forEach(c => {
+    const showCard = !t || c.innerText.toLowerCase().includes(t);
+    c.style.display = showCard ? "" : "none";
+    if (showCard) visible++;
+  });
+  $("pastPaperEmpty").classList.toggle("hidden", visible > 0);
+});
+
+// PAST PAPERS — old exams, organised by semester. Students only ever see
+// them here; they are never listed in the Lecture Library, Question Bank
+// or Practical Guide. Metadata lives in the Supabase table `past_papers`
+// and files live in the `dental-lectures` storage bucket (same bucket and
+// admin Auth session as lectures and practical guides). Nothing is stored
+// in localStorage, so uploaded papers are visible to all students.
+// The table does not exist yet in Supabase: until the admin runs the
+// one-time SQL below (Supabase → SQL Editor), the section stays empty
+// with the Arabic placeholder in every semester.
+const SETUP_SQL_PAST_PAPERS = `create table if not exists public.past_papers (
+  id uuid primary key default gen_random_uuid(),
+  semester text not null,
+  subject text not null,
+  title text not null,
+  year int,
+  file_name text,
+  file_url text not null,
+  storage_path text,
+  created_at timestamptz not null default now()
+);
+alter table public.past_papers enable row level security;
+create policy "Anyone can read past papers" on public.past_papers
+  for select using (true);
+create policy "Admins can add past papers" on public.past_papers
+  for insert with check (exists (select 1 from public.admin_users where user_id = auth.uid()));
+create policy "Admins can delete past papers" on public.past_papers
+  for delete using (exists (select 1 from public.admin_users where user_id = auth.uid()));`;
+
+const SEMESTERS = ["Semester One", "Semester Two", "Semester Three", "Semester Four", "Semester Five", "Semester Six", "Semester Seven", "Semester Eight", "Semester Nine", "Semester Ten"];
+let pastPapers = [], pastPapersTableMissing = false;
+
+function renderPastPapers() {
+  SEMESTERS.forEach(sem => {
+    const box = document.querySelector('.pp-list[data-semester="' + sem + '"]');
+    if (!box) return;
+    const rows = pastPapers.filter(p => p.semester === sem);
+    box.innerHTML = "";
+    if (!rows.length) { box.append(el("p", { class: "muted", text: "لسه ما نزلت امتحانات قديمة للسمستر ده." })); return; }
+    rows.forEach(p => {
+      const item = el("div", { style: "margin-bottom:12px" },
+        el("strong", { text: p.title }),
+        el("p", { class: "muted small", style: "margin:2px 0 6px", text: displaySubject(p.subject) + (p.year ? " • " + p.year : "") }));
+      const open = el("a", { href: p.file_url, target: "_blank", rel: "noopener", text: "📄 Open / Download" });
+      item.append(open);
+      if (isAdmin) {
+        const del = el("button", { type: "button", text: "🗑️ Delete" });
+        del.style.marginLeft = "8px";
+        del.onclick = () => deletePastPaper(p);
+        item.append(del);
+      }
+      box.append(item);
+    });
+  });
+}
+
+function showPastPaperSetupNotice() {
+  const status = $("pastPaperStatus");
+  if (!status) return;
+  if (!isAdmin) { status.classList.add("hidden"); return; }
+  status.classList.remove("hidden");
+  status.className = "notice setup";
+  const pre = el("pre", { text: SETUP_SQL_PAST_PAPERS });
+  const copy = el("button", { type: "button", class: "primary", text: "Copy the SQL" });
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(SETUP_SQL_PAST_PAPERS); copy.textContent = "Copied ✓"; }
+    catch (e) { copy.textContent = "Select the code below and copy it"; }
+  };
+  status.replaceChildren(
+    el("b", { text: "One-time setup needed for Past Papers." }),
+    el("p", { text: "Open your Supabase project → SQL Editor → paste the code below → Run. Then reload this page. Until then, Past Papers stays empty for everyone." }),
+    copy, pre);
+}
+
+async function loadPastPapers() {
+  const status = $("pastPaperStatus");
+  if (!supa) { pastPapers = []; renderPastPapers(); return; }
+  const { data, error } = await supa.from("past_papers").select("*").order("created_at", { ascending: false });
+  if (error) {
+    pastPapers = []; renderPastPapers();
+    const missing = /past_papers|does not exist|schema cache/i.test(error.message || "") || error.code === "42P01" || error.code === "PGRST205";
+    if (missing) { pastPapersTableMissing = true; showPastPaperSetupNotice(); }
+    else if (status) { status.classList.remove("hidden"); status.className = "notice danger"; status.textContent = "Could not load past papers: " + error.message; }
+    return;
+  }
+  pastPapersTableMissing = false;
+  pastPapers = data || [];
+  if (status) status.classList.add("hidden");
+  renderPastPapers();
+}
+
+async function deletePastPaper(p) {
+  if (!supa || !session || !isAdmin) { alert("Administrator access is required."); return; }
+  if (!confirm("Delete this past paper?")) return;
+  const { error } = await supa.from("past_papers").delete().eq("id", p.id);
+  if (error) { alert(error.message); return; }
+  if (p.storage_path) {
+    const { error: storageError } = await supa.storage.from("dental-lectures").remove([p.storage_path]);
+    if (storageError) alert("Past paper record deleted, but file removal failed: " + storageError.message);
+  }
+  await loadPastPapers();
+}
+
+$("uploadPastPaper").onclick = async () => {
+  const semester = $("ppSemester").value, subject = $("ppSubject").value, title = $("ppTitle").value.trim(), yearVal = $("ppYear").value.trim(), file = $("ppFile").files[0];
+  const msg = $("ppUploadMessage");
+  if (!supa || !session || !isAdmin) { msg.textContent = "Administrator access is required."; return; }
+  if (pastPapersTableMissing) { msg.textContent = "Create the past_papers table in Supabase first (see the setup notice in Past Papers)."; return; }
+  if (!semester || !subject || !title || !file) { msg.textContent = "Choose a semester, subject, title and PDF file."; return; }
+  const ext = file.name.split(".").pop().toLowerCase();
+  if (ext !== "pdf") { msg.textContent = "Only PDF files are supported for past papers."; return; }
+  if (file.size > 50 * 1024 * 1024) { msg.textContent = "This file exceeds the 50 MB upload limit."; return; }
+  const year = yearVal ? parseInt(yearVal, 10) : null;
+  if (yearVal && (!Number.isInteger(year) || year < 2000 || year > 2100)) { msg.textContent = "Enter a valid year, e.g. 2024."; return; }
+  msg.textContent = "Uploading…";
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_"), path = "past-papers/" + Date.now() + "-" + safeName;
+  const { error: upErr } = await supa.storage.from("dental-lectures").upload(path, file, { upsert: false, contentType: "application/pdf" });
+  if (upErr) { msg.textContent = upErr.message; return; }
+  const { data: pub } = supa.storage.from("dental-lectures").getPublicUrl(path);
+  const { error: dbErr } = await supa.from("past_papers").insert({ semester, subject, title, year, file_name: file.name, file_url: pub.publicUrl, storage_path: path });
+  if (dbErr) {
+    await supa.storage.from("dental-lectures").remove([path]);
+    msg.textContent = dbErr.message;
+    if (/past_papers|does not exist|schema cache/i.test(dbErr.message || "")) showPastPaperSetupNotice();
+    return;
+  }
+  msg.textContent = "Past paper uploaded successfully.";
+  $("ppTitle").value = ""; $("ppYear").value = ""; $("ppFile").value = "";
+  await loadPastPapers();
+};
 
 function show(page) {
   document.querySelectorAll("main section").forEach(s => s.classList.toggle("hidden", s.id !== page));
   document.querySelectorAll(".navbtn").forEach(b => b.classList.toggle("active", b.dataset.page === page));
   if (page === "library") loadLectures();
+  if (page === "pastpapers") loadPastPapers();
   if (page === "practical") { resetGuideView(); loadGuides(); }
   if (page === "questions") loadQuestions();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1100,6 +1277,7 @@ if (!visitRecorded) {
       await loadLectures();
       await loadGuides();
       await loadQuestions();
+      await loadPastPapers();
       await loadBanner();
 
       try {
@@ -1245,6 +1423,7 @@ function updateAdminUI() {
   $("bannerAdmin").classList.toggle("hidden", !isAdmin);
   $("statsAdmin").classList.toggle("hidden", !isAdmin);
   $("questionAdmin").classList.toggle("hidden", !isAdmin);
+  $("pastPaperAdmin").classList.toggle("hidden", !isAdmin);
 
   renderGuides();
   renderSchedule();
